@@ -351,6 +351,24 @@ ul,ol{padding:0;list-style:none}
     linear-gradient(180deg,#0E0E11,#0A0A0C);
   border-bottom:1px solid var(--line);
 }
+/* ---------- service index ---------- */
+.svc-list{border-top:1px solid var(--line-2)}
+.svc-list a{
+  display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,.52fr) 26px;
+  gap:clamp(12px,2vw,30px);align-items:start;
+  padding:clamp(20px,2.2vw,30px) clamp(6px,1vw,14px);
+  border-bottom:1px solid var(--line);
+  transition:background .2s,padding-left .2s;
+}
+.svc-list a:hover{background:linear-gradient(90deg,rgba(245,245,240,.05),rgba(245,245,240,0) 72%);padding-left:clamp(12px,1.6vw,22px)}
+.svc-list .no{font-family:"Space Grotesk",sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--gold);padding-top:7px}
+.svc-list .t b{display:block;font-size:clamp(19px,1.85vw,26px);font-weight:700;letter-spacing:-.042em;line-height:1.25;color:var(--ink)}
+.svc-list .t em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;line-height:1.65;color:var(--ink-38);max-width:46ch}
+.svc-list .p{font-family:"Space Grotesk",sans-serif;font-size:clamp(13.5px,1.25vw,16px);font-weight:600;letter-spacing:-.02em;text-align:right;line-height:1.3;padding-top:5px}
+.svc-list .p small{display:block;margin-top:5px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:11px;font-weight:400;letter-spacing:-.01em;color:var(--ink-38)}
+.svc-list .arrow{justify-self:end;font-size:15px;color:var(--ink-38);padding-top:4px;transition:transform .2s,color .2s}
+.svc-list a:hover .arrow{color:var(--gold);transform:translateX(3px)}
+
 /* ---------- facts strip ---------- */
 .facts{
   display:grid;grid-template-columns:repeat(3,1fr);
@@ -368,6 +386,58 @@ ul,ol{padding:0;list-style:none}
 .facts .n small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--ink-55);margin-left:4px}
 .facts h3{margin-top:14px;font-size:14px;font-weight:600;letter-spacing:-.02em}
 .facts p{margin-top:7px;font-size:12.5px;line-height:1.65;color:var(--ink-38)}
+
+/* ---------- hero side note ---------- */
+.hero-alt{margin-top:16px;font-size:12px;color:var(--ink-38)}
+.hero-alt a{color:var(--ink-55);border-bottom:1px solid var(--line-3);padding-bottom:2px;transition:color .16s,border-color .16s}
+.hero-alt a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- showcase cases ---------- */
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.3vw,18px)}
+.case{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  transition:border-color .25s,background .25s,transform .25s;
+}
+.case:hover{border-color:var(--line-3);background:var(--panel-2);transform:translateY(-2px)}
+.case .ph{position:relative;display:block;overflow:hidden;background:#0D0D0F;aspect-ratio:16/10}
+.case .ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .4s;filter:saturate(.9) contrast(1.04) brightness(.94)}
+.case:hover .ph img{transform:scale(1.035);filter:saturate(1) contrast(1.05) brightness(1)}
+.case .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,10,0) 50%,rgba(8,8,10,.6) 100%)}
+.case .tag{
+  position:absolute;left:14px;top:14px;z-index:1;
+  font-family:"Space Grotesk",sans-serif;font-size:8.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-85);background:rgba(8,8,10,.62);border:1px solid var(--line-2);padding:6px 9px;backdrop-filter:blur(8px);
+}
+.case .in{display:flex;flex-direction:column;gap:8px;padding:clamp(16px,1.8vw,24px)}
+.case .k{font-family:"Space Grotesk",sans-serif;font-size:9.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.case strong{font-size:clamp(17px,1.5vw,21px);font-weight:700;letter-spacing:-.035em;line-height:1.3;color:var(--ink)}
+.case .d{font-size:13px;line-height:1.7;color:var(--ink-55);max-width:44ch}
+.case .spec{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.case .spec i{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-70);border:1px solid var(--line);padding:5px 8px;background:rgba(245,245,240,.02)}
+.case .go{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:12px;font-size:12px;font-weight:600;color:var(--ink-70)}
+.case .go b{font-weight:400;transition:transform .2s}
+.case:hover .go{color:var(--ink)}
+.case:hover .go b{transform:translateX(4px)}
+
+.case-cta{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;
+  margin-top:clamp(14px,1.6vw,22px);padding:clamp(18px,2.2vw,26px);
+  border:1px solid var(--line);background:linear-gradient(90deg,rgba(224,163,42,.07),rgba(224,163,42,0) 62%);
+}
+.case-cta p{font-size:13px;line-height:1.7;color:var(--ink-55);max-width:62ch}
+.case-cta p b{color:var(--ink);font-weight:600}
+
+/* ---------- contact channels ---------- */
+.contact-line{
+  grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(10px,1.4vw,16px);
+}
+.contact-line a{display:flex;flex-direction:column;gap:5px;padding:16px 18px;background:var(--bg-2);transition:background .18s}
+.contact-line a:hover{background:var(--panel-2)}
+.contact-line span{font-family:"Space Grotesk",sans-serif;font-size:8.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-38)}
+.contact-line b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-85);word-break:break-all}
+
 
 /* ---------- builder promo ---------- */
 .build{
@@ -803,6 +873,9 @@ td.v .sub{display:block;margin-top:3px;font-size:10.5px;font-weight:400;color:va
   .svc > a:nth-child(n){grid-column:span 12}
   .svc > a:nth-child(1) .thumb,.svc > a:nth-child(2) .thumb,
   .svc > a:nth-child(3) .thumb,.svc > a:nth-child(4) .thumb{aspect-ratio:16/10}
+  .svc-list a{grid-template-columns:34px minmax(0,1fr) minmax(0,.6fr) 20px}
+  .case .ph{aspect-ratio:16/9}
+  .contact-line{grid-template-columns:1fr 1fr}
   .facts{grid-template-columns:1fr}
   .facts > div{border-right:0;border-bottom:1px solid var(--line)}
   .facts > div:last-child{border-bottom:0}
@@ -835,6 +908,20 @@ td.v .sub{display:block;margin-top:3px;font-size:10.5px;font-weight:400;color:va
   .hero-meta dd{font-size:13.5px}
   .hero-act{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   .hero-act .btn{width:100%}
+  .hero-alt{font-size:11.5px;margin-top:14px}
+  .case-cta{flex-direction:column;align-items:stretch}
+  .case-cta .btn{width:100%}
+  .cases{grid-template-columns:1fr}
+  .case .ph{aspect-ratio:16/9}
+  .svc-list a{grid-template-columns:30px minmax(0,1fr);gap:4px 12px;padding:20px 2px}
+  .svc-list .no{grid-row:1 / span 3;align-self:start;padding-top:6px}
+  .svc-list .t b{font-size:19px}
+  .svc-list .t em{font-size:12px;margin-top:4px}
+  .svc-list .p{grid-column:2;text-align:left;margin-top:8px;font-size:14px}
+  .svc-list .arrow{display:none}
+  .cta .acts{flex-direction:column;align-items:stretch}
+  .cta .acts .btn{width:100%}
+  .contact-line{grid-template-columns:1fr}
   .hero-art figcaption{display:none}
   .hero-tag{right:12px;bottom:12px}
   .marq li{font-size:9.5px}

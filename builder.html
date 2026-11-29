@@ -1496,7 +1496,7 @@ function orderText(){
 }
 
 /* ---------- 주문 ---------- */
-function orderPayload(){
+function orderPayload(fileList){
   var meters = st.len/1000, film = filmPrice(meters), total = film + SHIP;
   return {
     rows: [
@@ -1507,18 +1507,90 @@ function orderPayload(){
     ],
     total: total,
     meta: ['60cm × ' + meters + 'm', '인쇄 폭 58cm', '부가세 포함'],
-    note: '커팅 없이 롤 그대로 지관통에 출고합니다. 아래 출력 파일을 함께 보내 주세요.',
-    attach: 'PPP_60cm_' + meters + 'm_' + today() + '.png'
+    note: '커팅 없이 롤 그대로 지관통에 출고합니다. 이 배치로 만든 출력 파일이 아래에 첨부됩니다.',
+    files: fileList || []
   };
 }
 
-$('btn-up').addEventListener('click', function(){ fileInput.click(); });
-
-$('btn-order').addEventListener('click', function(){
+var btnOrder = $('btn-order');
+btnOrder.addEventListener('click', function(){
   if(!st.pl.length){ toast('먼저 도안을 올려 주세요'); return; }
-  if(window.PPPOrder){ window.PPPOrder.open(orderPayload()); }
-  else { window.open(NAVER, '_blank', 'noopener'); }
+  if(!window.PPPOrder){ window.open(NAVER, '_blank', 'noopener'); return; }
+  var btn = this;
+  btn.disabled = true;
+  $('veil').classList.add('on');
+  $('veil-t').textContent = '주문서에 첨부할 파일을 만드는 중';
+  $('veil-s').textContent = '이 배치를 출력용 파일로 렌더링합니다';
+
+  setTimeout(function(){
+    buildOrderFile().then(function(f){
+      $('veil').classList.remove('on');
+      btn.disabled = false;
+      if(f && f.blob.size > 30*1024*1024){
+        window.PPPOrder.open(orderPayload([]));
+        toast('파일이 30MB를 넘어 첨부는 건너뜠니다. 출력용 파일도 받아 두시고 카톡으로 보내 주세요');
+        return;
+      }
+      window.PPPOrder.open(orderPayload(f ? [f] : []));
+      if(f) toast(f.name + ' 첨부 · ' + (f.blob.size/1048576).toFixed(1) + 'MB');
+    }).catch(function(){
+      $('veil').classList.remove('on');
+      btn.disabled = false;
+      window.PPPOrder.open(orderPayload([]));
+      toast('파일 첨부는 건너뜠니다. 주문서의 도안 설명은 그대로 담았습니다');
+    });
+  }, 60);
 });
+
+/* 주문서에 넣을 갱시트 파일: 1m 이하면 PNG, 넘으면 300dpi 타일 ZIP */
+function canvasBlob(c){
+  return new Promise(function(res, rej){
+    try{ c.toBlob(function(b){ b ? res(b) : rej(new Error('blob')); }, 'image/png'); }
+    catch(e){ rej(e); }
+  });
+}
+function buildOrderFile(){
+  return new Promise(function(res, rej){
+    var meters = st.len/1000, today = todayStr();
+    var t = tilePlan();
+    if(st.len > 1000 && t.n > 1){
+      var entries = [], i = 0;
+      function step(){
+        if(i >= t.n){
+          try{
+            var zip = zipStore(entries);
+            res({ name: 'PPP_60cm_' + meters + 'm_gangsheet_' + today + '.zip', blob: zip, type: 'application/zip' });
+          }catch(e){ rej(e); }
+          return;
+        }
+        try{
+          var c = renderTile(t, i);
+          canvasBlob(c).then(function(blob){
+            blob.arrayBuffer().then(function(ab){
+              entries.push({ name: 'PPP_60cm_' + meters + 'm_300dpi_' + (i+1) + 'of' + t.n + '.png', bytes: new Uint8Array(ab) });
+              i++;
+              step();
+            }, rej);
+          }, rej);
+        }catch(e){ rej(e); }
+      }
+      step();
+      return;
+    }
+    try{
+      var r = renderExport();
+      canvasBlob(r.canvas).then(function(blob){
+        res({ name: 'PPP_60cm_' + meters + 'm_gangsheet_' + today + '.png', blob: blob, type: 'image/png' });
+      }, rej);
+    }catch(e){ rej(e); }
+  });
+}
+function todayStr(){
+  var d = new Date(), p = function(n){ return n<10 ? '0'+n : ''+n; };
+  return '' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate());
+}
+
+$('btn-up').addEventListener('click', function(){ fileInput.click(); });
 
 function copyText(t){
   try{
@@ -1779,6 +1851,7 @@ draw();
 if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ draw(); }); }
 })();
 </script>
+<script src="assets/config.js" defer></script>
 <script src="assets/order.js" defer></script>
 </body>
 </html>
