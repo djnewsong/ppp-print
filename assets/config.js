@@ -12,5 +12,5 @@
      구글 드라이브에 저장되고 procyon2@naver.com 으로 메일이 갑니다.
    ============================================================ */
 window.PPP_CONFIG = {
-  GAS_ENDPOINT: ""
+  GAS_ENDPOINT: "https://script.google.com/macros/s/AKfycbz8ICQNZuRahHyG1umt7ZVzOEd4TJCTcKC_8e84O4gVdLlwaus5TLfohX3gM5obUkWv/exec"
 };
