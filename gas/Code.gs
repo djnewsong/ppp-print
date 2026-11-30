@@ -55,13 +55,21 @@ function doPost(e) {
     folder.createFile('주문서.txt', text, MimeType.PLAIN_TEXT);
     folder.createFile('주문서.json', JSON.stringify(data, null, 2), MimeType.PLAIN_TEXT);
 
-    var mailSent = sendMail(data, text, files, folder);
+    // 메일 발송은 실패해도 접수 자체는 성공으로 처리합니다.
+    // (드라이브 폴더와 주문서는 이미 저장된 상태이므로 접수를 되돌리지 않습니다.)
+    var mailSent = false, mailError = '';
+    try {
+      mailSent = sendMail(data, text, files, folder);
+    } catch (mailErr) {
+      mailError = String(mailErr && mailErr.message ? mailErr.message : mailErr);
+    }
     return json({
       ok: true,
       orderNo: orderNo,
       folderUrl: folder.getUrl(),
       files: files.length,
-      mail: mailSent
+      mail: mailSent,
+      mailError: mailError
     });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message ? err.message : err) });
