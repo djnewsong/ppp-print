@@ -34,8 +34,39 @@ var CONFIG = {
   MAX_TOTAL: 40 * 1024 * 1024           // 받아 주는 첨부 전체 한도
 };
 
-function doGet() {
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.callback) {
+    var obj = p.check
+      ? checkOrder(String(p.check))
+      : { ok: true, service: 'PPP order', time: new Date().toISOString() };
+    return ContentService
+      .createTextOutput(String(p.callback).replace(/[^A-Za-z0-9_$]/g, '') + '(' + JSON.stringify(obj) + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  if (p.check) return json(checkOrder(String(p.check)));
   return json({ ok: true, service: 'PPP order', time: new Date().toISOString() });
+}
+
+/* 접수 확인: 주문번호로 드라이브 폴더가 만들어졌는지 봅니다. */
+function checkOrder(orderNo) {
+  try {
+    var rootIt = DriveApp.getFoldersByName(CONFIG.ROOT_FOLDER);
+    if (!rootIt.hasNext()) return { ok: true, found: false, orderNo: orderNo };
+    var month = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
+    var monthIt = rootIt.next().getFoldersByName(month);
+    if (!monthIt.hasNext()) return { ok: true, found: false, orderNo: orderNo };
+    var it = monthIt.next().getFolders();
+    while (it.hasNext()) {
+      var f = it.next();
+      if (f.getName().indexOf(orderNo) === 0) {
+        return { ok: true, found: true, orderNo: orderNo, folderUrl: f.getUrl() };
+      }
+    }
+    return { ok: true, found: false, orderNo: orderNo };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
 }
 
 function doPost(e) {

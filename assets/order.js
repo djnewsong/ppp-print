@@ -591,6 +591,30 @@
     }, Promise.resolve([]));
   }
 
+  /* 접수 확인: 응답을 읽지 못해도 주문번호로 드라이브 저장 여부를 확인합니다.
+     (CORS를 타지 않는 JSONP 방식이라 구글 응답 헤더와 무관하게 동작합니다.) */
+  function verifyOrder(no){
+    return new Promise(function(resolve){
+      if (!GAS_ENDPOINT) return resolve(null);
+      var cb = "pppCheck" + Date.now() + Math.floor(Math.random() * 1000);
+      var s = document.createElement("script");
+      var done = false;
+      function finish(r){
+        if (done) return;
+        done = true;
+        try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+        try { if (s.parentNode) s.parentNode.removeChild(s); } catch(e){}
+        resolve(r);
+      }
+      window[cb] = function(d){ finish(d || null); };
+      s.onerror = function(){ finish(null); };
+      setTimeout(function(){ finish(null); }, 15000);
+      s.src = GAS_ENDPOINT + (GAS_ENDPOINT.indexOf("?") > -1 ? "&" : "?") +
+        "check=" + encodeURIComponent(no) + "&callback=" + cb;
+      document.head.appendChild(s);
+    });
+  }
+
   function submit(){
     if (submitBtn.disabled) return;
     var o = readForm();
@@ -652,7 +676,11 @@
         showDone(no, o, copied, { mode: "sent", folder: data && data.folderUrl });
       })
       .catch(function(){
-        showDone(no, o, copied, { mode: "uncertain" });
+        setBusy(true, "접수 확인 중…");
+        verifyOrder(no).then(function(found){
+          if (found && found.found) showDone(no, o, copied, { mode: "sent", folder: found.folderUrl });
+          else showDone(no, o, copied, { mode: "uncertain" });
+        });
       });
   }
 
