@@ -1,51 +1,78 @@
 /**
- * PPP 주문 접수 웹앱 (Google Apps Script)
+ * PPP 주문 접수 웹앱 (Google Apps Script) v4 초안
  * ------------------------------------------------------------
- * 사이트 주문서(assets/order.js)가 도안 파일과 함께 보내는 JSON을 받아
- *   1) 구글 드라이브에 주문별 폴더를 만들고 도안 파일과 주문서를 저장
- *   2) procyon2@naver.com 으로 주문 내용과 파일을 메일로 발송
- *   3) 접수 결과(주문번호, 폴더 링크)를 JSON으로 돌려줍니다.
+ * v3(2026-11-30)에서 바뀐 것
+ *   1) 주문이 들어오면 구글 캘린더에 [PPP 주문] 일정을 만듭니다.
+ *      (지금은 드라이브를 직접 열어야 주문을 알 수 있는 상태를 없앱니다.)
+ *   2) 주문 장부 스프레드시트에 한 줄씩 쌓습니다. 입금 확인, 제작 상태,
+ *      운송장을 같은 표에서 관리하고 주간 보고의 근거로 씁니다.
+ *   3) 텔레그램 봇 토큰이 설정돼 있으면 폰으로 즉시 알림을 보냅니다.
+ *   4) ?status=주문번호 로 주문 상태를 돌려줍니다. (사이트 주문 조회용)
+ *   5) ?selftest=1 로 주문 폴더를 만들지 않고 캘린더, 장부, 텔레그램만
+ *      점검할 수 있습니다.
  *
- * 설치
- *   1. https://script.google.com 에서 새 프로젝트를 만듭니다.
- *      (드라이브 폴더와 메일이 만들어질 구글 계정으로 로그인한 상태)
- *   2. 이 파일 내용을 통째로 붙여 넣고 저장합니다.
- *   3. 배포 > 새 배포 > 유형 '웹 앱'
- *      - 설명: PPP 주문 접수
- *      - 다음 사용자로 실행: 나
- *      - 액세스 권한: 모든 사용자
- *   4. 배포 후 나오는 웹 앱 URL(.../exec)을
- *      사이트의 assets/config.js 안 GAS_ENDPOINT 에 붙여 넣습니다.
- *   5. 처음 한 번은 브라우저에서 그 URL을 열어 권한을 승인합니다.
- *      (doGet 이 {"ok":true,...} 를 돌려주면 정상)
+ * 배포 전에 반드시
+ *   - 이 파일을 새 버전으로 붙여 넣고 저장한 뒤
+ *   - 배포 관리 > 수정 > 새 버전으로 재배포합니다. 주소는 그대로입니다.
+ *   - 재배포 때 캘린더, 스프레드시트 권한 승인이 한 번 더 뜹니다.
+ *   - 먼저 ?selftest=1 로 점검하고, 그다음 테스트 주문 1건으로 확인합니다.
  *
- * 주의
- *   - 파일은 이 스크립트를 배포한 구글 계정의 드라이브에 저장됩니다.
- *   - Gmail 첨부 한도(25MB)를 넘으면 메일에 파일을 붙이지 않고
- *     드라이브 폴더 링크만 보냅니다. 파일은 폴더에 그대로 있습니다.
- *   - 주소를 바꾸려면 코드를 고친 뒤 '배포 관리 > 수정 > 새 버전'으로
- *     다시 배포해야 합니다. 주소는 그대로 유지됩니다.
+ * 텔레그램 설정(선택)
+ *   프로젝트 설정 > 스크립트 속성에 두 개를 넣습니다.
+ *     TG_TOKEN = BotFather가 준 토큰
+ *     TG_CHAT  = 본인 chat_id
+ *   비워 두면 텔레그램만 건너뛰고 나머지는 그대로 동작합니다.
  */
 
 var CONFIG = {
-  NOTIFY_EMAIL: 'procyon2@naver.com',   // 주문 알림을 받을 메일
+  NOTIFY_EMAIL: 'procyon2@naver.com',   // 주문 알림 메일 (이 계정 Gmail이 꺼져 있으면 실패, 접수는 계속)
   ROOT_FOLDER: 'PPP 주문 접수',          // 드라이브 최상위 폴더 이름
+  LEDGER_NAME: 'PPP 주문 장부',          // 주문 장부 스프레드시트 이름
+  LEDGER_SHEET: '주문',
+  HIT_SHEET: '유입',                    // 페이지 방문 카운터 시트
+  CALENDAR_ID: '',                      // 비우면 기본 캘린더. 필요하면 procyon2@naver.com 처럼 지정
   MAIL_ATTACH_LIMIT: 20 * 1024 * 1024,  // 이 크기까지는 메일에 파일 첨부
   MAX_TOTAL: 40 * 1024 * 1024           // 받아 주는 첨부 전체 한도
 };
 
+var LEDGER_HEAD = [
+  '접수시각', '주문번호', '이름', '연락처', '품목', '금액', '결제',
+  '증빙', '입금확인', '제작상태', '운송장', '드라이브', '요청사항'
+];
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
+
+  if (String(p.selftest) === '1') {
+    var t = selftest();
+    return reply(p, t);
+  }
+  if (p.hit) {
+    var h = recordHit(String(p.hit), String(p.ref || ''));
+    return reply(p, h);
+  }
+  if (p.status) {
+    var s = readStatus(String(p.status));
+    return reply(p, s);
+  }
   if (p.callback) {
     var obj = p.check
       ? checkOrder(String(p.check))
-      : { ok: true, service: 'PPP order', time: new Date().toISOString() };
+      : { ok: true, service: 'PPP order', version: 4, time: new Date().toISOString() };
+    return reply(p, obj);
+  }
+  if (p.check) return json(checkOrder(String(p.check)));
+  return json({ ok: true, service: 'PPP order', version: 4, time: new Date().toISOString() });
+}
+
+/* JSONP와 일반 JSON을 같은 함수로 돌려줍니다. */
+function reply(p, obj) {
+  if (p && p.callback) {
     return ContentService
       .createTextOutput(String(p.callback).replace(/[^A-Za-z0-9_$]/g, '') + '(' + JSON.stringify(obj) + ')')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  if (p.check) return json(checkOrder(String(p.check)));
-  return json({ ok: true, service: 'PPP order', time: new Date().toISOString() });
+  return json(obj);
 }
 
 /* 접수 확인: 주문번호로 드라이브 폴더가 만들어졌는지 봅니다. */
@@ -87,20 +114,29 @@ function doPost(e) {
     folder.createFile('주문서.json', JSON.stringify(data, null, 2), MimeType.PLAIN_TEXT);
 
     // 메일 발송은 실패해도 접수 자체는 성공으로 처리합니다.
-    // (드라이브 폴더와 주문서는 이미 저장된 상태이므로 접수를 되돌리지 않습니다.)
     var mailSent = false, mailError = '';
     try {
       mailSent = sendMail(data, text, files, folder);
     } catch (mailErr) {
       mailError = String(mailErr && mailErr.message ? mailErr.message : mailErr);
     }
+
+    // 캘린더, 장부, 텔레그램은 각각 따로 실패해도 접수를 막지 않습니다.
+    var cal = pushCalendar(data, orderNo, text, folder);
+    var ledger = appendLedger(data, folder);
+    var tg = pushTelegram(shortNotice(data, orderNo, folder));
+
     return json({
       ok: true,
       orderNo: orderNo,
       folderUrl: folder.getUrl(),
       files: files.length,
       mail: mailSent,
-      mailError: mailError
+      mailError: mailError,
+      calendar: cal,
+      ledger: ledger,
+      telegram: tg,
+      version: 4
     });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -141,6 +177,191 @@ function saveFiles(folder, list) {
     out.push(folder.createFile(blob));
     total += a.size || blob.getBytes().length;
   }
+  return out;
+}
+
+/* ---------- 캘린더 알림 ---------- */
+function pushCalendar(data, orderNo, text, folder) {
+  try {
+    var b = data.buyer || {};
+    var cal = CONFIG.CALENDAR_ID
+      ? (CalendarApp.getCalendarById(CONFIG.CALENDAR_ID) || CalendarApp.getDefaultCalendar())
+      : CalendarApp.getDefaultCalendar();
+    var start = new Date();
+    var end = new Date(start.getTime() + 30 * 60 * 1000);
+    var title = '[PPP 주문] ' + orderNo + ' ' + (b.name || '') + ' ' + money(data.total);
+    var ev = cal.createEvent(title, start, end, {
+      description: text + '\n\n주문 폴더: ' + folder.getUrl()
+    });
+    // 일정 시작 시각에 폰 알림(캘린더 앱이 알림을 켠 경우)
+    try { ev.addPopupReminder(0); } catch (e2) {}
+    return { ok: true, eventId: ev.getId() };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+/* ---------- 주문 장부 ---------- */
+function ledgerSheet() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('LEDGER_ID');
+  var ss = null;
+  if (id) {
+    try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; }
+  }
+  if (!ss) {
+    var it = DriveApp.getFilesByName(CONFIG.LEDGER_NAME);
+    if (it.hasNext()) ss = SpreadsheetApp.open(it.next());
+  }
+  if (!ss) {
+    ss = SpreadsheetApp.create(CONFIG.LEDGER_NAME);
+    ss.getSheets()[0].setName(CONFIG.LEDGER_SHEET);
+    ss.getSheets()[0].appendRow(LEDGER_HEAD);
+    ss.getSheets()[0].setFrozenRows(1);
+  }
+  props.setProperty('LEDGER_ID', ss.getId());
+  var sh = ss.getSheetByName(CONFIG.LEDGER_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.LEDGER_SHEET);
+    sh.appendRow(LEDGER_HEAD);
+    sh.setFrozenRows(1);
+  }
+  if (sh.getLastRow() === 0) sh.appendRow(LEDGER_HEAD);
+  return sh;
+}
+
+function appendLedger(data, folder) {
+  try {
+    var sh = ledgerSheet();
+    var b = data.buyer || {};
+    var items = (data.items || []).map(function (r) { return r.k + ' ' + r.v; }).join(' / ');
+    var proof = data.proof === 'cash' ? ('현금영수증 ' + (data.cashno || b.phone || ''))
+      : data.proof === 'tax' ? ('세금계산서 ' + (data.bizno || '') + ' ' + (data.email || ''))
+      : '신청 안함';
+    sh.appendRow([
+      Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
+      String(data.orderNo || ''),
+      String(b.name || ''),
+      String(b.phone || ''),
+      items,
+      data.total == null ? '' : Number(data.total),
+      data.pay === 'card' ? '카드/크몽' : '무통장',
+      proof,
+      '미확인',
+      '접수',
+      '',
+      folder ? folder.getUrl() : '',
+      String(b.memo || '').replace(/\n/g, ' ')
+    ]);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function readStatus(orderNo) {
+  try {
+    var sh = ledgerSheet();
+    var last = sh.getLastRow();
+    if (last < 2) return { ok: true, found: false, orderNo: orderNo };
+    var values = sh.getRange(2, 1, last - 1, LEDGER_HEAD.length).getValues();
+    for (var i = values.length - 1; i >= 0; i--) {
+      if (String(values[i][1]) === orderNo) {
+        var v = values[i];
+        return {
+          ok: true, found: true, orderNo: orderNo,
+          receivedAt: String(v[0]), items: String(v[4]), total: v[5],
+          pay: String(v[6]), paid: String(v[8]), status: String(v[9]),
+          tracking: String(v[10])
+        };
+      }
+    }
+    return { ok: true, found: false, orderNo: orderNo };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+/* ---------- 텔레그램 알림 ---------- */
+function pushTelegram(text) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var token = props.getProperty('TG_TOKEN');
+    var chat = props.getProperty('TG_CHAT');
+    if (!token || !chat) return { ok: true, skipped: true };
+    UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'post',
+      payload: { chat_id: chat, text: String(text).slice(0, 3900), disable_web_page_preview: 'true' },
+      muteHttpExceptions: true
+    });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function shortNotice(data, orderNo, folder) {
+  var b = data.buyer || {};
+  var L = [];
+  L.push('[PPP 주문] ' + orderNo);
+  L.push((b.name || '') + ' ' + (b.phone || ''));
+  (data.items || []).forEach(function (r) { L.push(r.k + ' ' + r.v); });
+  L.push('결제 ' + money(data.total) + ' / ' + (data.pay === 'card' ? '카드·크몽' : '무통장'));
+  if (b.memo) L.push('요청 ' + String(b.memo).replace(/\n/g, ' ').slice(0, 300));
+  if (folder) L.push(folder.getUrl());
+  return L.join('\n');
+}
+
+/* ---------- 페이지 방문 카운터 (GA4 없이도 시온이 읽게) ---------- */
+function recordHit(page, ref) {
+  try {
+    var sh = hitSheet();
+    sh.appendRow([
+      Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
+      String(page).slice(0, 40),
+      String(ref).slice(0, 40)
+    ]);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function hitSheet() {
+  var sh = ledgerSheet();
+  var ss = sh.getParent();
+  var hs = ss.getSheetByName(CONFIG.HIT_SHEET);
+  if (!hs) {
+    hs = ss.insertSheet(CONFIG.HIT_SHEET);
+    hs.appendRow(['시각', '페이지', '유입원']);
+    hs.setFrozenRows(1);
+  }
+  return hs;
+}
+
+/* ---------- 자체 점검 (주문 폴더를 만들지 않음) ---------- */
+function selftest() {
+  var out = { ok: true, version: 4 };
+  try {
+    var cal = CalendarApp.getDefaultCalendar();
+    var now = new Date();
+    var ev = cal.createEvent('[PPP 점검] 알림 테스트', now, new Date(now.getTime() + 10 * 60 * 1000), {
+      description: 'PPP 주문 알림 점검이고 실제 일정이 아닙니다. 지워도 됩니다.'
+    });
+    out.calendar = { ok: true, eventId: ev.getId() };
+    ev.deleteEvent();
+    out.calendar.deleted = true;
+  } catch (err) {
+    out.calendar = { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+  try {
+    var sh = ledgerSheet();
+    out.ledger = { ok: true, rows: sh.getLastRow(), sheetUrl: sh.getParent().getUrl() };
+  } catch (err2) {
+    out.ledger = { ok: false, error: String(err2 && err2.message ? err2.message : err2) };
+  }
+  out.telegram = pushTelegram('[PPP] 점검 알림입니다. 실제 주문이 아닙니다.');
+  out.mail = { ok: false, note: 'Gmail 서비스가 꺼진 계정이면 실패합니다. 접수는 계속됩니다.' };
   return out;
 }
 
@@ -230,6 +451,10 @@ function sendMail(data, text, files, folder) {
 }
 
 /* ---------- 도구 ---------- */
+function money(n) {
+  return n == null || n === '' ? '금액 확인' : Number(n).toLocaleString('ko-KR') + '원';
+}
+
 function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o))
     .setMimeType(ContentService.MimeType.JSON);
