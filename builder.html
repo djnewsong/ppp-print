@@ -168,6 +168,7 @@ h1 em{font-style:normal;color:var(--yellow)}
 .cmf input:focus{outline:0;background:#20202A}
 .cmf input::-webkit-outer-spin-button,.cmf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .cmf em{font-style:normal;font-size:9px;font-weight:600;color:var(--ink-50);padding:0 6px 0 2px}
+.gap-note{font-size:9.5px;line-height:1.5;color:var(--ink-30);margin-top:6px}
 .it-pad{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);font-size:9.5px;color:var(--ink-50)}
 .it-pad b{font-size:9.5px;font-weight:600;color:var(--ink-70);letter-spacing:-.01em;white-space:nowrap}
 .it-pad .nf{width:32px}
@@ -532,6 +533,7 @@ h1 em{font-style:normal;color:var(--yellow)}
           <span>도안 사이 여백</span>
           <span class="cmf"><input type="number" id="gap" step="0.5" min="0" max="10" value="0.5" inputmode="decimal" aria-label="도안 사이 여백 cm"><em>cm</em></span>
         </div>
+        <p class="gap-note">도안 하나만 더 띄우려면 그 도안을 누르고 카드의 여백을 올리세요.</p>
         <div class="srow">
           <label class="sw"><input type="checkbox" id="lock" checked> 비율 고정</label>
           <button type="button" class="btn btn-sm" id="btn-clear" style="height:24px;padding:0 8px;font-size:9.5px;color:var(--ink-50);border:1px solid var(--line)">모두 지우기</button>
