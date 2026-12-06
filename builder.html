@@ -1799,6 +1799,9 @@ function updateExportUI(){
   note.textContent = p.full
     ? (base + ' / 한 장')
     : (base + ' / ' + p.cols + ' × ' + p.rows + '칸, ' + p.n + '장으로 나눔. 순서대로 출력해 이어 붙이거나, 주문하시면 PPP가 한 장으로 합쳐 출력합니다.');
+  if (p.n > 20){
+    note.textContent += ' 폰에서는 긴 길이가 많은 장으로 나뉘니 데스크톱에서 받는 편이 좋습니다.';
+  }
   if (btn){
     btn.textContent = p.full ? '출력용 PNG 받기' : ('300dpi ' + p.n + '장으로 나눠 받기');
   }

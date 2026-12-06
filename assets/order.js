@@ -174,7 +174,7 @@
               '<label class="ppSw"><input type="checkbox" id="ppLback"> 뒤판 추가</label>' +
               '<span class="ppLine-p" id="ppLtPrice"></span>' +
             '</div>' +
-            '<p class="ppM-hint" id="ppLhint">배송비 5,000원 별도. 1m 안에 도안을 여러 개 넣어도 값은 같습니다.</p>' +
+            '<p class="ppM-hint" id="ppLhint">배송비 5,000원을 더한 금액입니다. 1m 안에 도안을 여러 개 넣어도 값은 같습니다.</p>' +
           '</div>' +
           '<div class="ppM-sec">' +
             '<div class="ppM-sec-h"><b>도안 파일</b><i></i><em id="ppFileCount">선택 사항</em></div>' +
@@ -426,7 +426,7 @@
   function lineHint(sku){
     if (sku === "press") return "왕복 배송비는 별도입니다. 5장부터 받고, 30장부터 장당 값이 내려갑니다.";
     if (sku === "tee") return "무지티 포함입니다. 10장부터 받고, 입금 후 4~5영업일 걸립니다.";
-    return "배송비 " + won(P.prices.film.ship) + " 별도. 1m 안에 도안을 여러 개 넣어도 값은 같습니다. 30m 이상은 상담으로 견적합니다.";
+    return "배송비 " + won(P.prices.film.ship) + "을 더한 금액입니다. 1m 안에 도안을 여러 개 넣어도 값은 같습니다. 30m 이상은 상담으로 견적합니다.";
   }
 
   function syncLineRows(){
