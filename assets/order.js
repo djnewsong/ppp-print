@@ -11,6 +11,7 @@
 
   var CFG = window.PPP_CONFIG || {};
   var GAS_ENDPOINT = String(CFG.GAS_ENDPOINT || "").trim();
+  var P = window.PPPprice || null;
 
   var KAKAO = "https://pf.kakao.com/_HxhwvX/chat";
   var FORM  = "https://naver.me/FORU0hO2";
@@ -133,6 +134,48 @@
       '<div id="ppMView">' +
         '<div class="ppM-receipt" id="ppMReceipt"></div>' +
         '<form id="ppMForm" novalidate autocomplete="on">' +
+          '<div class="ppM-sec" id="ppMLineSec">' +
+            '<div class="ppM-sec-h"><b>상품과 수량</b><i></i><em id="ppLLineNote"></em></div>' +
+            '<div class="ppChips" id="ppMLineKind">' +
+              '<label class="ppChip on"><input type="radio" name="lkind" value="film" checked><b>DTF 필름</b></label>' +
+              '<label class="ppChip"><input type="radio" name="lkind" value="press"><b>프레스 임가공</b></label>' +
+              '<label class="ppChip"><input type="radio" name="lkind" value="tee"><b>완성티</b></label>' +
+            '</div>' +
+            '<div class="ppLine" id="ppMLineFilm">' +
+              '<span class="ppLine-l">길이</span>' +
+              '<div class="ppStep">' +
+                '<button type="button" data-lstep="-1" aria-label="길이 줄이기">−</button>' +
+                '<input id="ppLm" type="number" min="1" max="100" value="1" inputmode="numeric" aria-label="필름 길이">' +
+                '<button type="button" data-lstep="1" aria-label="길이 늘리기">+</button><em>m</em>' +
+              '</div>' +
+              '<span class="ppLine-p" id="ppLmPrice"></span>' +
+            '</div>' +
+            '<div class="ppLine" id="ppMLinePress" hidden>' +
+              '<div class="ppChips" id="ppMPressLoc" style="flex-basis:100%">' +
+                '<label class="ppChip"><input type="radio" name="ploc" value="chest"><b>왼가슴, 소매</b></label>' +
+                '<label class="ppChip on"><input type="radio" name="ploc" value="a4" checked><b>앞판 A4</b></label>' +
+                '<label class="ppChip"><input type="radio" name="ploc" value="a3"><b>등판 A3</b></label>' +
+              '</div>' +
+              '<span class="ppLine-l">수량</span>' +
+              '<div class="ppStep">' +
+                '<button type="button" data-pstep="-1" aria-label="수량 줄이기">−</button>' +
+                '<input id="ppLp" type="number" min="5" max="500" value="10" inputmode="numeric" aria-label="프레스 수량">' +
+                '<button type="button" data-pstep="1" aria-label="수량 늘리기">+</button><em>장</em>' +
+              '</div>' +
+              '<span class="ppLine-p" id="ppLpPrice"></span>' +
+            '</div>' +
+            '<div class="ppLine" id="ppMLineTee" hidden>' +
+              '<span class="ppLine-l">수량</span>' +
+              '<div class="ppStep">' +
+                '<button type="button" data-tstep="-1" aria-label="수량 줄이기">−</button>' +
+                '<input id="ppLt" type="number" min="10" max="2000" value="20" inputmode="numeric" aria-label="완성티 수량">' +
+                '<button type="button" data-tstep="1" aria-label="수량 늘리기">+</button><em>장</em>' +
+              '</div>' +
+              '<label class="ppSw"><input type="checkbox" id="ppLback"> 뒤판 추가</label>' +
+              '<span class="ppLine-p" id="ppLtPrice"></span>' +
+            '</div>' +
+            '<p class="ppM-hint" id="ppLhint">배송비 5,000원 별도. 1m 안에 도안을 여러 개 넣어도 값은 같습니다.</p>' +
+          '</div>' +
           '<div class="ppM-sec">' +
             '<div class="ppM-sec-h"><b>도안 파일</b><i></i><em id="ppFileCount">선택 사항</em></div>' +
             '<label class="ppDrop" id="ppDrop">' +
@@ -357,21 +400,155 @@
     removeFile(parseInt(b.getAttribute("data-del"), 10));
   });
 
+  /* ---------- 상품과 수량 ---------- */
+  /* 단가는 assets/pricing.js 하나로 계산합니다. 여기서는 고른 값만 들고 있습니다. */
+  var LQ = { kind:"film", film:1, pressLoc:"a4", pressQty:10, teeQty:20, back:false };
+
+  function clampInt(v, min, max){
+    v = parseInt(v, 10);
+    if (isNaN(v)) return min;
+    return Math.min(max, Math.max(min, v));
+  }
+
+  function lineStateLines(){
+    if (LQ.kind === "press") return [{ sku:"press", loc:LQ.pressLoc, qty:LQ.pressQty }];
+    if (LQ.kind === "tee") return [{ sku:"tee", qty:LQ.teeQty, back:LQ.back }];
+    return [{ sku:"film", qty:LQ.film }];
+  }
+
+  function lineNote(q, sku){
+    if (q.needsQuote) return "30m 이상은 상담에서 도매 견적으로 안내합니다.";
+    if (sku === "press") return "왕복 배송비는 별도입니다. 옷이 도착한 뒤 2영업일 걸립니다.";
+    if (sku === "tee") return "무지티 포함 금액입니다. 입금 후 4~5영업일 걸립니다.";
+    return "배송비 " + won(P.prices.film.ship) + " 포함. 1m 안에 도안을 여러 개 넣어도 값은 같습니다.";
+  }
+
+  function lineHint(sku){
+    if (sku === "press") return "왕복 배송비는 별도입니다. 5장부터 받고, 30장부터 장당 값이 내려갑니다.";
+    if (sku === "tee") return "무지티 포함입니다. 10장부터 받고, 입금 후 4~5영업일 걸립니다.";
+    return "배송비 " + won(P.prices.film.ship) + " 별도. 1m 안에 도안을 여러 개 넣어도 값은 같습니다. 30m 이상은 상담으로 견적합니다.";
+  }
+
+  function syncLineRows(){
+    var sec = modal.querySelector("#ppMLineSec");
+    if (sec) sec.style.display = P ? "" : "none";
+    var map = { film:"#ppMLineFilm", press:"#ppMLinePress", tee:"#ppMLineTee" };
+    Object.keys(map).forEach(function(k){
+      var e = modal.querySelector(map[k]);
+      if (e) e.hidden = (k !== LQ.kind);
+    });
+    var h = modal.querySelector("#ppLhint");
+    if (h && P) h.textContent = lineHint(LQ.kind);
+  }
+
+  function syncLineInputs(){
+    var set = function(sel, v){ var e = modal.querySelector(sel); if (e && String(e.value) !== String(v)) e.value = v; };
+    set("#ppLm", LQ.film);
+    set("#ppLp", LQ.pressQty);
+    set("#ppLt", LQ.teeQty);
+    var bk = modal.querySelector("#ppLback");
+    if (bk) bk.checked = !!LQ.back;
+  }
+
+  function readLineInputs(fix){
+    var val = function(sel, cur, min, max){
+      var e = modal.querySelector(sel);
+      if (!e) return cur;
+      var n = parseInt(e.value, 10);
+      if (isNaN(n)) return fix ? min : cur;
+      return fix ? Math.min(max, Math.max(min, n)) : Math.max(min, n);
+    };
+    LQ.film = val("#ppLm", LQ.film, 1, 100);
+    LQ.pressQty = val("#ppLp", LQ.pressQty, 5, 500);
+    LQ.teeQty = val("#ppLt", LQ.teeQty, 10, 2000);
+    if (fix) syncLineInputs();
+  }
+
+  function recalcLines(){
+    if (!P) return;
+    var lines = lineStateLines(), sku = lines[0].sku;
+    var r = P.receiptRows(lines);
+    var q = r.q;
+
+    current.lineItems = lines;
+    current.rows = r.rows;
+    current.meta = ["부가세 포함", q.ship ? "배송비 포함" : (sku === "press" ? "왕복 배송비 별도" : "배송비 별도")];
+    current.total = q.total;
+    current.headRight = q.total == null ? "상담 견적" : "VAT 포함";
+    current.note = lineNote(q, sku);
+
+    var priceSel = sku === "film" ? "#ppLmPrice" : (sku === "press" ? "#ppLpPrice" : "#ppLtPrice");
+    var pe = modal.querySelector(priceSel);
+    if (pe) pe.textContent = P.lineUnit(lines[0]);
+
+    var he = modal.querySelector("#ppLLineNote");
+    if (he){
+      he.textContent = sku === "film" ? ("1m " + won(P.prices.film.table[1]))
+        : (sku === "press" ? ("5장부터 " + won(P.prices.press.loc.a4.unit[0]))
+        : ("10장부터 " + won(P.prices.tee.tiers[P.prices.tee.tiers.length - 1].unit)));
+    }
+
+    paintReceipt();
+  }
+
+  function initLines(lines){
+    LQ.kind = "film"; LQ.film = 1; LQ.pressLoc = "a4"; LQ.pressQty = 10; LQ.teeQty = 20; LQ.back = false;
+    if (lines && lines.length){
+      var l = lines[0] || {};
+      if (l.sku === "press"){ LQ.kind = "press"; LQ.pressLoc = l.loc || "a4"; LQ.pressQty = clampInt(l.qty, 5, 500); }
+      else if (l.sku === "tee"){ LQ.kind = "tee"; LQ.teeQty = clampInt(l.qty, 10, 2000); LQ.back = !!l.back; }
+      else if (l.sku === "film"){ LQ.kind = "film"; LQ.film = clampInt(l.qty, 1, 100); }
+    }
+    var kindInput = modal.querySelector('input[name="lkind"][value="' + LQ.kind + '"]');
+    if (kindInput) kindInput.checked = true;
+    var locInput = modal.querySelector('input[name="ploc"][value="' + LQ.pressLoc + '"]');
+    if (locInput) locInput.checked = true;
+    syncLineInputs();
+    syncLineRows();
+    syncChips();
+    recalcLines();
+  }
+
+  (function bindLines(){
+    var sec = modal.querySelector("#ppMLineSec");
+    if (!sec) return;
+    sec.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-lstep],[data-pstep],[data-tstep]") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-lstep")) LQ.film = clampInt(LQ.film + parseInt(b.getAttribute("data-lstep"), 10), 1, 100);
+      if (b.hasAttribute("data-pstep")) LQ.pressQty = clampInt(LQ.pressQty + parseInt(b.getAttribute("data-pstep"), 10), 5, 500);
+      if (b.hasAttribute("data-tstep")) LQ.teeQty = clampInt(LQ.teeQty + parseInt(b.getAttribute("data-tstep"), 10), 10, 2000);
+      syncLineInputs();
+      recalcLines();
+    });
+    sec.addEventListener("input", function(e){
+      if (!e.target || !/ppL[mtp]$/.test(e.target.id)) return;
+      readLineInputs(false);
+      recalcLines();
+    });
+    sec.addEventListener("change", function(e){
+      var t = e.target;
+      if (!t) return;
+      if (t.name === "lkind"){ LQ.kind = t.value; syncLineRows(); }
+      else if (t.name === "ploc"){ LQ.pressLoc = t.value; }
+      else if (t.id === "ppLback"){ LQ.back = !!t.checked; }
+      else if (/ppL[mtp]$/.test(t.id)){ readLineInputs(true); }
+      recalcLines();
+    });
+  })();
+
   /* ---------- 열기 / 닫기 ---------- */
   function totalText(){
     return (current && current.total != null) ? won(current.total) : "확인 후 안내";
   }
 
-  function open(payload){
-    current = payload || {};
-    lastFocus = document.activeElement;
-
+  function paintReceipt(){
     var rows = (current.rows || []).map(function(r){
       return '<div class="ppM-r-line"><span>' + esc(r.k) + '</span><b>' + esc(r.v) + '</b></div>';
     }).join("");
     var meta = (current.meta || []).map(function(m){
       return '<span>' + esc(m) + '</span>';
-    }).join('<i>·</i>');
+    }).join('<i>/</i>');
 
     receiptEl.innerHTML =
       '<div class="ppM-r-head"><span>주문 내용</span><em>' + esc(current.headRight || (current.total != null ? "VAT 포함" : "금액 확인 후")) + '</em></div>' +
@@ -383,6 +560,12 @@
 
     totalEl.textContent = totalText();
     totalEl.classList.toggle("tbd", current.total == null);
+    syncAttachLine();
+  }
+
+  function open(payload){
+    current = payload || {};
+    lastFocus = document.activeElement;
 
     form.reset();
     clearErrors();
@@ -390,6 +573,10 @@
     syncChips();
     syncExtras();
     restoreBuyer();
+    initLines(current.lineItems);
+    syncLineRows();
+    paintReceipt();
+
     view.style.display = "";
     foot.style.display = "";
     done.style.display = "none";
@@ -433,7 +620,7 @@
 
   /* ---------- 칩 ---------- */
   function syncChips(){
-    ["#ppMProof", "#ppMPay"].forEach(function(sel){
+    ["#ppMProof", "#ppMPay", "#ppMLineKind", "#ppMPressLoc"].forEach(function(sel){
       Array.prototype.forEach.call(modal.querySelectorAll(sel + " .ppChip"), function(c){
         var i = c.querySelector("input");
         c.classList.toggle("on", !!(i && i.checked));
@@ -638,6 +825,7 @@
           createdAt: new Date().toISOString(),
           source: location.href,
           items: (current.rows || []),
+          lineItems: current.lineItems || null,
           meta: (current.meta || []),
           note: current.note || "",
           total: current.total == null ? null : current.total,
@@ -696,7 +884,9 @@
     var body = "";
     if (mode === "sent"){
       title = "주문이 접수되었습니다";
-      body = "적은 내용과 도안 파일" + (n ? " " + n + "개" : "") + "가 그대로 전달되었습니다. 확인하는 대로 <b>입금 계좌와 작업 일정을 카카오톡</b>으로 보내 드립니다.";
+      body = n
+        ? ("적은 내용과 도안 파일 " + n + "개가 그대로 전달되었습니다. 확인하는 대로 <b>입금 계좌와 작업 일정을 카카오톡</b>으로 보내 드립니다.")
+        : ("적은 내용이 그대로 전달되었습니다. 확인하는 대로 <b>입금 계좌와 작업 일정을 카카오톡</b>으로 보내 드립니다. 도안은 카카오톡으로 보내 주셔도 됩니다.");
     } else if (mode === "uncertain"){
       title = "주문서를 만들었습니다";
       body = "접수 확인을 받지 못했습니다. 아래 <b>주문번호를 카카오톡으로</b> 보내 주시면 바로 챙기고, 입금 계좌와 일정을 안내드립니다." +
@@ -737,10 +927,30 @@
       setTimeout(function(){ self.textContent = "주문서 다시 복사"; }, 2000);
     });
     done.querySelector("#ppClose").addEventListener("click", close);
+    var kk = done.querySelector(".kakao");
+    if (kk) kk.addEventListener("click", function(){
+      if (copyText(text)) flash("주문서를 복사했습니다. 카카오톡 채팅창에 붙여넣어 주세요");
+    });
   }
 
   /* ---------- index 견적 계산기 연동 ---------- */
   function receiptPayload(){
+    /* 계산기가 남긴 상품 줄이 있으면 그대로 씁니다 */
+    if (P && window.__quoteLines && window.__quoteLines.length){
+      var lines = window.__quoteLines;
+      var r = P.receiptRows(lines);
+      var q = r.q;
+      var sku = lines[0].sku;
+      return {
+        lineItems: lines,
+        rows: r.rows,
+        total: q.total,
+        meta: ["부가세 포함", q.ship ? "배송비 포함" : (sku === "press" ? "왕복 배송비 별도" : "배송비 별도")],
+        note: q.total == null ? "30m 이상은 상담에서 도매 견적으로 안내합니다." : "부가세 포함 금액입니다.",
+        headRight: q.total == null ? "상담 견적" : "VAT 포함"
+      };
+    }
+
     var item = txt("#rc-item") || "필름 60cm × 1m";
     var unit = txt("#rc-unit");
     var shipTxt = txt("#rc-ship");
@@ -767,10 +977,22 @@
   }
 
   function quickPayload(){
+    if (P){
+      var lines = [{ sku:"film", qty:1 }];
+      var r = P.receiptRows(lines);
+      return {
+        lineItems: lines,
+        rows: r.rows,
+        total: r.q.total,
+        meta: ["부가세 포함", "배송비 포함"],
+        note: "필름 1m 기준 금액입니다. 상품과 수량은 위에서 바로 바꿀 수 있습니다.",
+        headRight: "VAT 포함"
+      };
+    }
     return {
       rows: [{ k: "주문 방식", v: "도안 파일 첨부 주문" }],
       total: null,
-      meta: ["필름 · 임가공 · 완성티", "파일 첨부"],
+      meta: ["필름, 임가공, 완성티", "파일 첨부"],
       note: "도안과 수량, 원단을 확인한 뒤 금액과 입금 계좌를 카카오톡으로 보내 드립니다.",
       headRight: "금액 확인 후"
     };
@@ -782,6 +1004,23 @@
     e.preventDefault();
     var kind = t.getAttribute("data-ppp-order");
     open(kind === "quick" ? quickPayload() : receiptPayload());
+  });
+
+  /* 카카오는 채팅방에 글을 채워 넣는 링크를 허용하지 않습니다. 복사해서 안내합니다. */
+  function flash(msg){
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(flash.t);
+    flash.t = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+  }
+
+  document.addEventListener("click", function(e){
+    var k = e.target.closest ? e.target.closest("#rc-kakao") : null;
+    if (!k) return;
+    if (copyText(window.__quote || "")) flash("견적을 복사했습니다. 카카오톡 채팅창에 붙여넣어 주세요");
+    else flash("견적 문구는 위의 견적 문구 복사 버튼으로 복사할 수 있습니다");
   });
 
   window.PPPOrder = {

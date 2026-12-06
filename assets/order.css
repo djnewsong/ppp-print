@@ -135,6 +135,24 @@
 .ppChip.on em{color:rgba(10,10,10,.5)}
 .ppChip.dis{opacity:.55}
 
+/* 상품과 수량 */
+.ppLine{display:flex;align-items:center;flex-wrap:wrap;gap:9px 12px;margin-top:11px}
+.ppLine[hidden]{display:none!important}
+.ppLine-l{flex:0 0 auto;font-size:10px;font-weight:600;letter-spacing:.06em;color:rgba(245,245,240,.5)}
+.ppStep{display:inline-flex;align-items:center;border:1px solid rgba(245,245,240,.2);background:rgba(245,245,240,.03)}
+.ppStep button{width:32px;height:36px;display:grid;place-items:center;font-size:15px;line-height:1;color:rgba(245,245,240,.65)}
+.ppStep button:hover{background:rgba(245,245,240,.09);color:#F5F5F0}
+.ppStep input{width:52px;height:36px;border:0;border-inline:1px solid rgba(245,245,240,.14);background:transparent;text-align:center;font:inherit;font-size:14px;font-weight:600;color:#F5F5F0;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.ppStep input::-webkit-outer-spin-button,.ppStep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ppStep input:focus{outline:0;background:rgba(245,245,240,.06)}
+.ppStep em{font-style:normal;font-size:11px;color:rgba(245,245,240,.5);padding:0 10px 0 8px}
+.ppLine-p{margin-left:auto;font-size:11.5px;font-weight:600;color:#E0A32A;font-variant-numeric:tabular-nums}
+.ppSw{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:rgba(245,245,240,.7);cursor:pointer;user-select:none}
+.ppSw input{appearance:none;width:34px;height:18px;border:1px solid rgba(245,245,240,.3);background:rgba(245,245,240,.05);position:relative;cursor:pointer;margin:0;transition:background .18s,border-color .18s}
+.ppSw input::after{content:"";position:absolute;left:3px;top:3px;width:10px;height:10px;background:rgba(245,245,240,.4);transition:transform .18s,background .18s}
+.ppSw input:checked{border-color:#E0A32A;background:#E0A32A}
+.ppSw input:checked::after{background:#0A0A0A;transform:translateX(16px)}
+
 .ppM-hint{font-size:10.5px;line-height:1.6;color:rgba(245,245,240,.55);background:rgba(224,163,42,.06);border-left:2px solid #E0A32A;padding:9px 11px;margin-top:10px}
 .ppM-hint b{color:#F5F5F0}
 

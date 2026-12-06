@@ -118,10 +118,23 @@
   revealScan();
 
   /* ---------------- 견적 계산기 ---------------- */
+  /* 단가는 assets/pricing.js 하나만 봅니다. */
   var el = function(id){ return document.getElementById(id); };
-  var won = function(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; };
+  var PRICE = window.PPPprice || null;
+  var won = function(n){ return PRICE ? PRICE.won(n) : Math.round(n).toLocaleString("ko-KR") + "원"; };
 
-  if (el("rc-total")){
+  if (PRICE){
+    /* 화면에 박혀 있는 단가도 같은 소스에서 채웁니다 */
+    var P = PRICE.prices;
+    var setTx = function(id, tx){ var e = el(id); if (e) e.textContent = tx; };
+    setTx("p-film-1", won(P.film.table[1]));
+    setTx("p-press-a4", "5~9장 " + won(P.press.loc.a4.unit[0]));
+    setTx("p-press-chest", "5~9장 " + won(P.press.loc.chest.unit[0]));
+    setTx("p-press-a3", "5~9장 " + won(P.press.loc.a3.unit[0]));
+    setTx("hint-film-price", "5m " + won(P.film.table[5]) + ", 10m " + won(P.film.table[10]));
+  }
+
+  if (el("rc-total") && PRICE){
     var state = { tab:"film", film:"m", press:"a4", tee:"tee", qty:{film:1, press:10, tee:20} };
 
     Array.prototype.forEach.call(document.querySelectorAll(".ctab"), function(t){
@@ -184,75 +197,52 @@
       render();
     }
 
-    var PRESS = {
-      chest:{ name:"왼가슴, 소매 10×10", tiers:[[1,9,4000],[10,29,3500],[30,Infinity,3000]] },
-      a4:{ name:"앞판 A4", tiers:[[1,9,6500],[10,29,5500],[30,Infinity,5000]] },
-      a3:{ name:"등판 A3", tiers:[[1,9,8500],[10,29,7500],[30,Infinity,6500]] }
-    };
-    var TEE = [[10,29,12500],[30,99,11500],[100,Infinity,10500]];
-
-    function tierPrice(tiers, q){
-      for (var i=0;i<tiers.length;i++){ if (q >= tiers[i][0] && q <= tiers[i][1]) return {p:tiers[i][2], i:i}; }
-      return {p:tiers[0][2], i:0};
-    }
-
-    /* 1m 9,000 / 5m 42,500 / 10m 80,000, 그 사이는 5m 묶음 + 1m */
-    function filmPrice(q){
-      if (q <= 0) return 0;
-      var base = Math.floor(q/10) * 80000;
-      var rem = q % 10;
-      if (rem >= 5){ base += 42500; rem -= 5; }
-      base += rem * 9000;
-      return Math.min(base, 80000 * Math.ceil(q/10));
+    function currentLines(){
+      if (state.tab === "press") return [{sku:"press", loc:state.press, qty:state.qty.press}];
+      if (state.tab === "tee") return [{sku:"tee", qty:state.qty.tee}];
+      return [{sku:"film", qty:state.qty.film}];
     }
 
     function render(){
-      var item, unitLine, total = 0, ship = 0, note = "";
+      var lines = currentLines();
+      var r = PRICE.receiptRows(lines);
+      var q = r.q, note = "";
 
       if (state.tab === "film"){
-        var q = Math.max(1, state.qty.film);
-        var mTotal = filmPrice(q);
-        total = mTotal;
-        ship = 5000;
-        item = "필름 60cm × 1m";
-        unitLine = q < 5 ? ("9,000원 × " + q + "m") : (q + "m 묶음 " + won(mTotal));
-        if (q < 5) note = "부가세 포함. 5m부터 1m당 값이 내려갑니다. 배송비 5,000원 별도.";
-        else if (q < 10) note = "5m 42,500원, 10m 80,000원입니다. 배송비 5,000원 별도.";
-        else note = "10m 이상은 1m당 8,000원입니다. 부가세 포함, 배송비 5,000원 별도.";
+        var m = Math.max(1, state.qty.film);
+        if (m < 5) note = "부가세 포함. 5m부터 1m당 값이 내려갑니다. 배송비 " + won(PRICE.prices.film.ship) + " 별도.";
+        else if (m < 10) note = "10m " + won(PRICE.prices.film.table[10]) + "입니다. 배송비 " + won(PRICE.prices.film.ship) + " 별도.";
+        else if (m < 30) note = "10m 이상은 1m당 " + won(PRICE.prices.film.table[10] / 10) + "입니다. 부가세 포함, 배송비 " + won(PRICE.prices.film.ship) + " 별도.";
+        else note = "30m 이상은 도매 견적으로 안내합니다. 수량과 원단을 알려 주시면 바로 계산해 드립니다.";
+        if (q.needsQuote) note = "30m 이상은 도매 견적으로 안내합니다. 카카오톡으로 수량을 알려 주세요.";
       }
 
       if (state.tab === "press"){
-        var pg = PRESS[state.press];
-        var pq = Math.max(5, state.qty.press);
-        var t = tierPrice(pg.tiers, pq);
-        total = t.p * pq;
-        item = "프레스 " + pg.name;
-        unitLine = won(t.p) + " × " + pq + "장";
-        var next = pg.tiers[t.i+1];
+        var p = PRICE.press(state.press, state.qty.press);
+        var next = p.tier < 2 ? PRICE.prices.press.loc[state.press].unit[p.tier + 1] : null;
+        var nextQty = p.tier < 2 ? (p.tier === 0 ? 10 : 30) : null;
         note = next
-          ? ("지금 장당 " + won(t.p) + ". " + next[0] + "장부터 " + won(next[2]) + "으로 내려갑니다.")
+          ? ("지금 장당 " + won(p.unit) + ". " + nextQty + "장부터 " + won(next) + "으로 내려갑니다.")
           : "가장 낮은 구간입니다. 부가세 포함, 왕복 배송비 별도.";
       }
 
       if (state.tab === "tee"){
-        var tq = Math.max(10, state.qty.tee);
-        var tt = tierPrice(TEE, tq);
-        total = tt.p * tq;
-        item = "완성티, 무지티 포함";
-        unitLine = won(tt.p) + " × " + tq + "장";
-        var tnext = TEE[tt.i+1];
-        note = tnext
-          ? ("지금 장당 " + won(tt.p) + ". " + tnext[0] + "장부터 " + won(tnext[2]) + "입니다. 납기 4~5영업일.")
+        var t = PRICE.tee(state.qty.tee, false);
+        var nextT = t.unit === 12500 ? { min: 30, unit: 11500 } : (t.unit === 11500 ? { min: 100, unit: 10500 } : null);
+        note = nextT
+          ? ("지금 장당 " + won(t.unit) + ". " + nextT.min + "장부터 " + won(nextT.unit) + "입니다. 납기 4~5영업일.")
           : "가장 낮은 구간입니다. 납기 4~5영업일.";
       }
 
-      el("rc-item").textContent = item;
-      el("rc-unit").textContent = unitLine;
-      el("rc-ship").textContent = ship ? won(ship) : "별도";
-      el("rc-total").textContent = won(total + ship);
+      var first = r.rows[0] || { k:"", v:"" };
+      el("rc-item").textContent = first.k;
+      el("rc-unit").textContent = first.v;
+      el("rc-ship").textContent = q.ship ? won(q.ship) : "별도";
+      el("rc-total").textContent = q.total == null ? "상담 견적" : won(q.total);
       el("rc-note").textContent = note;
 
-      window.__quote = item + " / " + unitLine + " = " + won(total + ship) + (ship ? " (배송비 포함)" : " (배송비 별도)");
+      window.__quoteLines = lines;
+      window.__quote = first.k + " / " + first.v + " = " + (q.total == null ? "상담 견적" : won(q.total)) + (q.ship ? " (배송비 포함)" : " (배송비 별도)");
     }
 
     var copyBtn = el("rc-copy");

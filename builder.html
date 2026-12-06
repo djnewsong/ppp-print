@@ -95,7 +95,7 @@ h1 em{font-style:normal;color:var(--yellow)}
 .bld-grid{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:clamp(12px,1.6vw,22px);padding-top:clamp(10px,1.4vw,16px);align-items:start}
 
 /* ---------- rail ---------- */
-.rail{position:sticky;top:70px;max-height:calc(100vh - 156px);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:9px;padding-right:1px;scrollbar-width:thin}
+.rail{position:sticky;top:70px;max-height:calc(100vh - 196px);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:9px;padding-right:1px;padding-bottom:6px;scroll-padding-bottom:14px;scrollbar-width:thin}
 .rail::-webkit-scrollbar{width:4px}
 .rail::-webkit-scrollbar-thumb{background:var(--line-strong)}
 .card{background:var(--card);border:1px solid var(--line);padding:12px}
@@ -143,6 +143,7 @@ h1 em{font-style:normal;color:var(--yellow)}
 .dpi.g{background:rgba(78,203,141,.14);color:#4ECB8D}
 .dpi.y{background:rgba(224,163,42,.18);color:#F0B23A}
 .dpi.r{background:rgba(255,107,133,.16);color:#FF93A6}
+.warnbg{flex:0 0 auto;font-size:8.5px;font-weight:700;letter-spacing:.02em;padding:1px 3px;background:rgba(224,163,42,.18);color:#F0B23A}
 .it-row{display:flex;align-items:center;gap:3px;margin-top:4px;flex-wrap:wrap;row-gap:4px}
 .nf{width:38px;height:20px;border:0;border-bottom:1px dashed var(--line-strong);background:transparent;text-align:center;font:inherit;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:0;-moz-appearance:textfield;transition:border-color .15s,background .15s}
 .nf:focus{outline:0;border-bottom:1px solid var(--ink);background:#15151A}
@@ -246,13 +247,31 @@ h1 em{font-style:normal;color:var(--yellow)}
 .stage-foot i.b{border-color:var(--red)}
 .stage-foot i.c{background-color:#15151A;background-image:linear-gradient(45deg,#14141A 25%,transparent 25%,transparent 75%,#14141A 75%),linear-gradient(45deg,#14141A 25%,#15151A 25%,#15151A 75%,#14141A 75%);background-size:6px 6px;background-position:0 0,3px 3px;border:1px solid var(--line-strong)}
 
+/* ---------- stage tools: 필름 길이와 꽉 채우기 (하단 바에 가리지 않게 스테이지 위로) ---------- */
+.stage-tools{padding:9px 0 8px;border-bottom:1px solid var(--line)}
+.st-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.st-t{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-50)}
+.stage-tools .lens{flex:1 1 240px;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr))}
+.st-act{display:flex;gap:5px;flex:0 0 auto}
+.stage-tools .btn{height:38px}
+.stage-tools .btn-fill{min-width:132px;background:var(--yellow);color:#0A0A0A;border:1px solid var(--yellow);justify-content:space-between;padding:0 12px;gap:10px}
+.stage-tools .btn-fill:hover{background:#F0B23A;border-color:#F0B23A;color:#0A0A0A}
+.stage-tools .bf-l b{font-size:12px}
+.stage-tools .bf-l em{font-size:9px}
+.stage-tools .fill-hint{margin-top:6px}
+
 /* ---------- how ---------- */
 .how{border-top:1px solid var(--line);margin-top:clamp(24px,3.4vw,44px);padding-block:clamp(22px,3vw,38px)}
 .how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2.2vw,34px);margin-top:16px}
 .how article .n{font-size:9px;font-weight:700;letter-spacing:.22em;color:var(--red)}
 .how h3{font-size:14px;font-weight:700;letter-spacing:-.03em;margin:7px 0 4px}
 .how p{font-size:11.5px;color:var(--ink-70);line-height:1.62}
-.ft{border-top:1px solid var(--line);padding-block:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-50)}
+.ft{border-top:1px solid var(--line);padding-block:18px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-50)}
+.ft-top{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;width:100%}
+.ft-biz{display:flex;flex-wrap:wrap;gap:5px 18px;width:100%;font-size:10.5px;line-height:1.7;color:var(--ink-50)}
+.ft-biz b{font-weight:600;color:var(--ink-70);margin-right:5px}
+.ft-biz a{border-bottom:1px solid var(--line-strong)}
+.ft-biz a:hover{color:var(--ink)}
 .ft a{border-bottom:1px solid var(--line-strong)}
 
 /* ---------- bottom bar ---------- */
@@ -309,6 +328,12 @@ h1 em{font-style:normal;color:var(--yellow)}
   .bh-r{font-size:11.5px;line-height:1.6}
   .eyebrow{font-size:9px;letter-spacing:.22em}
   .rail{grid-template-columns:1fr;gap:8px}
+  .st-row{gap:6px}
+  .stage-tools{padding:8px 0 6px}
+  .stage-tools .lens{flex:1 1 100%;order:3}
+  .st-act{flex:1 1 100%}
+  .stage-tools .btn-fill{flex:1;min-width:0}
+  .stage-tools .btn-nest{flex:0 0 auto}
   .stage-band{padding:8px 0 4px}
   .stage-wrap{max-height:52vh}
   .how-grid{grid-template-columns:1fr;gap:14px}
@@ -396,6 +421,19 @@ h1 em{font-style:normal;color:var(--yellow)}
           <button type="button" data-zoom="fit" class="fit" aria-label="전체 보기">맞춤</button>
         </div>
       </div>
+      <div class="stage-tools">
+        <div class="st-row">
+          <span class="st-t">필름 길이</span>
+          <div class="lens" id="lens"></div>
+          <div class="st-act">
+            <button type="button" class="btn btn-fill" id="btn-fill">
+              <span class="bf-l"><b>꽉 채우기</b><em id="fill-target">올린 도안 전체</em></span>
+            </button>
+            <button type="button" class="btn btn-line btn-nest" id="btn-nest">여백 정리</button>
+          </div>
+        </div>
+        <p class="fill-hint">버튼 한 번이면 지금 고른 길이에 들어가는 최대 수량으로 채웁니다. 도안을 클릭하면 그 도안만 채웁니다.</p>
+      </div>
       <div class="stage-band">
         <div class="stage-wrap" id="stage">
           <canvas id="cv" width="800" height="600"></canvas>
@@ -449,32 +487,19 @@ h1 em{font-style:normal;color:var(--yellow)}
       </div>
 
       <div class="card">
-        <div class="card-h"><h2>2 배치</h2><span class="n" id="use-t">0cm 사용</span></div>
-        <div class="act">
-          <button type="button" class="btn btn-fill" id="btn-fill">
-            <span class="bf-l"><b>선택한 도안으로 꽉 채우기</b><em id="fill-target">올린 도안 전체</em></span>
-            <span class="bf-k">AUTO FILL</span>
-          </button>
-          <button type="button" class="btn btn-line" id="btn-nest">여백만 정리해서 다시 배치</button>
-        </div>
-        <p class="fill-hint">버튼 한 번이면 지금 고른 길이에 들어가는 최대 수량으로 채웁니다. 도안을 클릭하면 그 도안만 채웁니다.</p>
-        <div class="alert" id="alert"></div>
-
-        <div class="lens-h"><span>필름 길이</span><em>1m부터</em></div>
-        <div class="lens" id="lens"></div>
-
+        <div class="card-h"><h2>2 상태</h2><span class="n" id="use-t">0cm 사용</span></div>
         <div class="gauge">
           <div class="bar"><i id="meter-i" style="width:0%"></i></div>
           <div class="lb"><span id="g-use"><b>0%</b> 사용</span><span id="g-room">여유 100%</span></div>
         </div>
+        <div class="alert" id="alert"></div>
 
         <div class="exp">
           <div class="exp-h">
             <span>출력 해상도</span>
             <b id="exp-dpi">300dpi</b>
           </div>
-          <p class="exp-n" id="exp-note">5800 × 10000px · 60cm × 1m</p>
-          <button type="button" class="btn btn-line btn-sm" id="btn-dl-tile" style="display:none">1m 단위로 나눠 받기 (300dpi)</button>
+          <p class="exp-n" id="exp-note">6850 × 11811px / 60cm × 1m</p>
         </div>
       </div>
     </aside>
@@ -491,8 +516,17 @@ h1 em{font-style:normal;color:var(--yellow)}
   </section>
 
   <footer class="ft">
-    <span>PPP 프린트 상담 및 주문 접수 전용 | 문의 010-4031-9191 | 카카오톡 채널 PPP</span>
-    <span><a href="index.html">홈으로</a> · <a href="https://pf.kakao.com/_HxhwvX/chat" target="_blank" rel="noopener">카카오톡 상담</a> · <a href="tel:01040319191">010-4031-9191</a></span>
+    <div class="ft-top">
+      <span>PPP 프린트 상담 및 주문 접수 전용 | 문의 010-4031-9191 | 카카오톡 채널 PPP</span>
+      <span><a href="index.html">홈으로</a> / <a href="https://pf.kakao.com/_HxhwvX/chat" target="_blank" rel="noopener">카카오톡 상담</a> / <a href="tel:01040319191">010-4031-9191</a></span>
+    </div>
+    <div class="ft-biz">
+      <span><b>상호</b>주식회사 동방인터내셔날</span>
+      <span><b>대표</b>송호운</span>
+      <span><b>사업자등록번호</b>140-88-02774</span>
+      <span><b>주소</b>대구광역시 북구 침산로 238, 지하 101호</span>
+      <span><b>문의</b><a href="tel:01040319191">010-4031-9191</a></span>
+    </div>
   </footer>
 </main>
 
@@ -518,6 +552,8 @@ h1 em{font-style:normal;color:var(--yellow)}
 <div class="toast" id="toast"></div>
 <div class="veil" id="veil"><div class="b"><div class="spin"></div><b id="veil-t">출력 파일을 만드는 중</b><span id="veil-s">잠시만 기다려 주세요</span></div></div>
 
+<!-- 단가 단일 소스. 아래 인라인 스크립트보다 먼저 실행되어야 합니다. -->
+<script src="assets/pricing.js"></script>
 <script>
 (function(){
 "use strict";
@@ -527,7 +563,9 @@ var SHEET_W = 580;          // 인쇄 폭 mm
 var ROT_OK = true;          // 자동 배치에서 90도 회전 허용 (꽉 채우기는 끔)
 var MARGIN  = 5;            // 사방 여백 mm
 var LENS    = [1000,2000,3000,5000,10000];
-var SHIP    = 5000;
+/* 단가와 배송비는 assets/pricing.js 하나만 봅니다 */
+var PRICE   = window.PPPprice || null;
+var SHIP    = PRICE ? PRICE.prices.film.ship : 5000;
 var NAVER   = "https://naver.me/FORU0hO2";
 
 var GX = 26, GY = 24, PAD_R = 10, PAD_B = 10;
@@ -569,14 +607,9 @@ function toast(msg){
 function pw(p){ var it=byId(p.iid); if(!it) return 0; return p.rot ? it.h : it.w; }
 function ph(p){ var it=byId(p.iid); if(!it) return 0; return p.rot ? it.w : it.h; }
 
-/* 사이트 계산기와 같은 가격식 */
+/* 사이트 계산기와 같은 단가 소스(pricing.js)를 씁니다 */
 function filmPrice(q){
-  if(q<=0) return 0;
-  var base = Math.floor(q/10)*80000;
-  var rem = q%10;
-  if(rem>=5){ base += 42500; rem -= 5; }
-  base += rem*9000;
-  return Math.min(base, 80000*Math.ceil(q/10));
+  return PRICE ? PRICE.film(q) : 0;
 }
 
 /* ---------- 파일 ---------- */
@@ -624,12 +657,34 @@ function addFile(file, done){
       w: Math.round(w*10)/10, h: Math.round(h*10)/10,
       qty:1
     };
-    st.items.push(it);
-    addPlacements(it,1);
-    done(it);
+    scanBg(img, pxW, pxH, function(info){
+      it.flat = !!(info && info.corners < 3 && info.clearRatio < 0.01);
+      st.items.push(it);
+      addPlacements(it,1);
+      done(it);
+    });
   };
   img.onerror = function(){ URL.revokeObjectURL(url); toast('읽을 수 없는 파일이 있습니다'); done(null); };
   img.src = url;
+}
+
+/* 배경이 투명한지 봅니다. 모서리 네 점과 전체 투명 픽셀 비율로 판단합니다. */
+function scanBg(img, pxW, pxH, cb){
+  try{
+    var w = Math.min(64, pxW), h = Math.min(64, pxH);
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    x.clearRect(0, 0, w, h);
+    x.drawImage(img, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data;
+    var clear = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i] < 24) clear++;
+    var idx = [0, w-1, (h-1)*w, (h-1)*w + w-1], corners = 0;
+    for (var k = 0; k < 4; k++) if (d[idx[k]*4+3] < 24) corners++;
+    c.width = 0; c.height = 0;
+    cb({ corners: corners, clearRatio: clear / (w*h) });
+  }catch(e){ cb(null); }
 }
 
 function afterAdd(last){
@@ -639,7 +694,10 @@ function afterAdd(last){
   }
   layoutNew();
   renderAll();
-  if(last) toast(last.name + ' · ' + cm(last.w) + '×' + cm(last.h) + 'cm로 올렸습니다');
+  if(last){
+    var flats = st.items.filter(function(x){ return x.flat; }).length;
+    toast(last.name + ' ' + cm(last.w) + '×' + cm(last.h) + 'cm로 올렸습니다' + (flats ? ' (배경이 투명하지 않은 도안 ' + flats + '개)' : ''));
+  }
 }
 
 function addPlacements(it, n){
@@ -1269,11 +1327,23 @@ function applyPreset(w,h){
     if(nw>maxW){ nh=nh*maxW/nw; nw=maxW; }
     if(nh>maxH){ nw=nw*maxH/nh; nh=maxH; }
     it.w = Math.round(nw*10)/10; it.h = Math.round(nh*10)/10;
+  } else if(st.lock){
+    /* 비율 고정: 목표 영역에 찌그러지지 않게 맞춥니다 (contain) */
+    var tw = w*10, th = h*10;
+    var s = Math.min(tw/it.w, th/it.h);
+    it.w = Math.round(it.w*s*10)/10;
+    it.h = Math.round(it.h*s*10)/10;
   } else {
     it.w = w*10; it.h = h*10;
   }
+  /* 커진 만큼이 판 밖으로 나가지 않게 다시 잡아 둡니다 */
+  st.pl.forEach(function(p){
+    if(p.iid!==it.id) return;
+    p.x = clamp(p.x, 0, Math.max(0, SHEET_W-pw(p)));
+    p.y = clamp(p.y, 0, Math.max(0, st.len-ph(p)));
+  });
   draw(); updateSummary(); updateRailItems(); renderLens(); updateBar();
-  toast(it.name + ' · ' + cm(it.w) + '×' + cm(it.h) + 'cm');
+  toast(it.name + ' ' + cm(it.w) + '×' + cm(it.h) + 'cm');
 }
 
 /* ---------- 레일 ---------- */
@@ -1291,7 +1361,9 @@ function renderItems(){
     return '<div class="it'+on+'" data-id="'+it.id+'">'
       + '<div class="it-thumb"><img src="'+it.url+'" alt=""></div>'
       + '<div class="it-body">'
-        + '<div class="it-name"><b title="'+esc(it.name)+'">'+esc(it.name)+'</b><span class="dpi '+di.c+'">'+di.t+'</span><button type="button" class="it-del" data-act="del" data-id="'+it.id+'" title="이 도안 빼기">×</button></div>'
+        + '<div class="it-name"><b title="'+esc(it.name)+'">'+esc(it.name)+'</b><span class="dpi '+di.c+'">'+di.t+'</span>'
+          + (it.flat ? '<span class="warnbg" title="배경이 투명하지 않습니다. 흰 배경은 그대로 인쇄됩니다">배경</span>' : '')
+          + '<button type="button" class="it-del" data-act="del" data-id="'+it.id+'" title="이 도안 빼기">×</button></div>'
         + '<div class="it-row">'
           + '<input class="nf" type="number" step="0.1" min="0.5" max="58" value="'+cm(it.w)+'" data-f="w" data-id="'+it.id+'" aria-label="가로 cm">'
           + '<span class="x">×</span>'
@@ -1497,16 +1569,17 @@ function orderText(){
 
 /* ---------- 주문 ---------- */
 function orderPayload(fileList){
-  var meters = st.len/1000, film = filmPrice(meters), total = film + SHIP;
+  var meters = st.len/1000, film = filmPrice(meters);
   return {
+    lineItems: [{ sku:'film', qty: meters }],
     rows: [
       { k:'필름 60cm × ' + meters + 'm', v: won(film) },
       { k:'배송비', v: won(SHIP) },
       { k:'도안', v: st.items.length + '종 ' + st.pl.length + '개' },
       { k:'사용 길이', v: cm(usedLen()) + 'cm / ' + cm(st.len) + 'cm' }
     ],
-    total: total,
-    meta: ['60cm × ' + meters + 'm', '인쇄 폭 58cm', '부가세 포함'],
+    total: film + SHIP,
+    meta: ['60cm × ' + meters + 'm', '인쇄 폭 58cm', '부가세 포함', '배송비 포함'],
     note: '커팅 없이 롤 그대로 지관통에 출고합니다. 이 배치로 만든 출력 파일이 아래에 첨부됩니다.',
     files: fileList || []
   };
@@ -1515,6 +1588,12 @@ function orderPayload(fileList){
 var btnOrder = $('btn-order');
 btnOrder.addEventListener('click', function(){
   if(!st.pl.length){ toast('먼저 도안을 올려 주세요'); return; }
+  /* 접수 전 해상도 확인 */
+  var low = st.items.filter(function(it){ return dpiInfo(it).c !== 'g'; });
+  if(low.length){
+    var names = low.slice(0,3).map(function(it){ return it.name; }).join(', ');
+    if(!confirm('300dpi에 모자란 도안이 ' + low.length + '개 있습니다. 그래도 접수할까요?\n' + names + (low.length>3 ? ' 외' : '') + '\n\n작게 쓰면 인쇄에서 덜 선명합니다.')) return;
+  }
   if(!window.PPPOrder){ window.open(NAVER, '_blank', 'noopener'); return; }
   var btn = this;
   btn.disabled = true;
@@ -1542,7 +1621,7 @@ btnOrder.addEventListener('click', function(){
   }, 60);
 });
 
-/* 주문서에 넣을 갱시트 파일: 1m 이하면 PNG, 넘으면 300dpi 타일 ZIP */
+/* 주문서에 넣을 갱시트 파일: 한 장이면 PNG, 나뉘면 300dpi 타일 ZIP. 화면에서 받는 파일과 같은 계획을 씁니다. */
 function canvasBlob(c){
   return new Promise(function(res, rej){
     try{ c.toBlob(function(b){ b ? res(b) : rej(new Error('blob')); }, 'image/png'); }
@@ -1552,24 +1631,23 @@ function canvasBlob(c){
 function buildOrderFile(){
   return new Promise(function(res, rej){
     var meters = st.len/1000, today = todayStr();
-    var t = tilePlan();
-    if(st.len > 1000 && t.n > 1){
+    var plan = tilePlan();
+    if (!plan.full && plan.n > 1){
       var entries = [], i = 0;
       function step(){
-        if(i >= t.n){
-          try{
-            var zip = zipStore(entries);
-            res({ name: 'PPP_60cm_' + meters + 'm_gangsheet_' + today + '.zip', blob: zip, type: 'application/zip' });
-          }catch(e){ rej(e); }
+        if (i >= plan.n){
+          try{ res({ name: 'PPP_60cm_' + meters + 'm_gangsheet_' + today + '.zip', blob: zipStore(entries), type: 'application/zip' }); }
+          catch(e){ rej(e); }
           return;
         }
         try{
-          var c = renderTile(t, i);
+          var ci = i % plan.cols, ri = Math.floor(i / plan.cols);
+          var c = renderTile(plan, ci, ri);
           canvasBlob(c).then(function(blob){
             blob.arrayBuffer().then(function(ab){
-              entries.push({ name: 'PPP_60cm_' + meters + 'm_300dpi_' + (i+1) + 'of' + t.n + '.png', bytes: new Uint8Array(ab) });
-              i++;
-              step();
+              entries.push({ name: 'PPP_60cm_' + meters + 'm_300dpi_r' + (ri+1) + '-c' + (ci+1) + '.png', bytes: new Uint8Array(ab) });
+              releaseCanvas(c);
+              i++; step();
             }, rej);
           }, rej);
         }catch(e){ rej(e); }
@@ -1578,8 +1656,9 @@ function buildOrderFile(){
       return;
     }
     try{
-      var r = renderExport();
-      canvasBlob(r.canvas).then(function(blob){
+      var c2 = renderTile(plan, 0, 0);
+      canvasBlob(c2).then(function(blob){
+        releaseCanvas(c2);
         res({ name: 'PPP_60cm_' + meters + 'm_gangsheet_' + today + '.png', blob: blob, type: 'image/png' });
       }, rej);
     }catch(e){ rej(e); }
@@ -1608,127 +1687,197 @@ function copyText(t){
 }
 
 /* ---------- 출력 파일 ---------- */
-function maxPixels(){
-  var mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  return mobile ? 26e6 : 120e6;
+/* 기기에서 실제로 만들 수 있는 캔버스를 먼저 확인합니다. 추측하지 않습니다. */
+function isAppleMobile(){
+  var ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/.test(ua) ||
+         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-/* 한 장으로 내보낼 때의 실제 해상도 */
-function exportPlan(){
-  var k = 300/25.4;
-  var w = Math.round(SHEET_W*k), h = Math.round(st.len*k);
-  var cap = maxPixels(), dpi = 300, full = (w*h <= cap);
-  if(!full){
-    var f = Math.sqrt(cap/(w*h));
-    dpi = Math.max(100, Math.floor(300*f/10)*10);
-  }
-  return { k:k, w:w, h:h, cap:cap, dpi:dpi, full:full };
-}
-
-/* 300dpi를 유지하려면 몇 cm씩 나눠야 하는지 계산 */
-function tilePlan(){
-  var k = 300/25.4, w = Math.round(SHEET_W*k), cap = maxPixels();
-  var maxH = Math.floor(cap/w);
-  var maxMm = Math.max(100, Math.min(1000, Math.floor(maxH/k)));
-  var n = Math.ceil(st.len/maxMm);
-  return { k:k, w:w, maxMm:maxMm, n:n, split:(maxMm < 1000) };
-}
-
-function updateExportUI(){
-  if(!$('exp-dpi')) return;
-  var p = exportPlan(), t = tilePlan(), meters = st.len/1000;
-  var dpi = $('exp-dpi'), note = $('exp-note'), tb = $('btn-dl-tile');
-  dpi.textContent = p.dpi + 'dpi';
-  dpi.className = p.full ? '' : 'warn';
-  note.textContent = p.w.toLocaleString('ko-KR') + ' × ' + p.h.toLocaleString('ko-KR') + 'px · 60cm × ' + meters + 'm' +
-    (p.full ? ' · 전체 300dpi' : ' · 이 기기에서는 한 장에 담을 수 없어 해상도가 줄어듭니다');
-  var show = st.len > 1000;
-  tb.style.display = show ? '' : 'none';
-  if(show){
-    tb.textContent = (t.split ? ('최대 ' + cm(t.maxMm) + 'cm 단위로 나눠 받기') : '1m 단위로 나눠 받기') + ' (300dpi 보장)';
-  }
-}
-
-$('btn-dl').addEventListener('click', function(){
-  if(!st.pl.length) return;
-  var btn = this;
-  btn.disabled = true;
-  $('veil').classList.add('on');
-  $('veil-t').textContent = '출력 파일을 만드는 중';
-  var ep = exportPlan();
-  $('veil-s').textContent = cm(st.len) + 'cm 배치를 ' + ep.dpi + 'dpi로 렌더링합니다';
-
-  setTimeout(function(){
-    try{
-      var res = renderExport();
-      res.canvas.toBlob(function(blob){
-        if(!blob){
-          $('veil').classList.remove('on'); btn.disabled=false;
-          toast('파일을 만들지 못했습니다. 길이를 줄여 다시 시도해 주세요');
-          return;
-        }
-        var name = 'PPP_60cm_' + (st.len/1000) + 'm_' + today() + '.png';
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-        $('veil').classList.remove('on'); btn.disabled=false;
-        toast(name + ' 저장 · ' + res.dpi + 'dpi · ' + (blob.size/1048576).toFixed(1) + 'MB');
-      }, 'image/png');
-    }catch(err){
-      $('veil').classList.remove('on'); btn.disabled=false;
-      toast('출력 파일을 만들지 못했습니다. 길이를 줄여 다시 시도해 주세요');
+var _canvasProbe = {};
+function canvasOK(w, h){
+  var key = w + 'x' + h;
+  if (key in _canvasProbe) return _canvasProbe[key];
+  var ok = false;
+  try{
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    if (x){
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, 2, 2);
+      var d = x.getImageData(0, 0, 1, 1).data;
+      ok = d[3] === 255;
     }
-  }, 60);
-});
+    c.width = 0; c.height = 0;
+  }catch(e){ ok = false; }
+  _canvasProbe[key] = ok;
+  return ok;
+}
 
-function renderExport(){
-  var target = 300, k = target/25.4;
-  var w = Math.round(SHEET_W*k), h = Math.round(st.len*k);
-  var cap = maxPixels(), dpi = target;
-  if(w*h > cap){
-    var f = Math.sqrt(cap/(w*h));
-    dpi = Math.max(100, Math.floor(target*f/10)*10);
-    k = dpi/25.4;
-    w = Math.round(SHEET_W*k); h = Math.round(st.len*k);
+/* 300dpi 한 장을 이 기기에서 만들 수 있는지, 안 되면 몇 장으로 나눠야 하는지 */
+function tilePlan(){
+  var k = 300 / 25.4;                       // mm -> px
+  var W = Math.round(SHEET_W * k);          // 6850
+  var H = Math.round(st.len * k);           // 1m = 11811
+
+  /* 아이폰은 iOS 18(8192px)과 그 이하(4096px)를 프로브로 구분합니다 */
+  var side = 16384;
+  if (isAppleMobile()) side = canvasOK(8192, 2048) ? 8192 : 4096;
+
+  var cols = Math.max(1, Math.ceil(W / side));
+  var tw = Math.ceil(W / cols);
+
+  /* 열을 나눈 뒤에도 한 장이 기기 한도를 넘지 않는 높이를 찾습니다 */
+  var cap = isAppleMobile() ? 32e6 : (/Mobi|Android/i.test(navigator.userAgent) ? 48e6 : 120e6);
+  var maxH = Math.min(side, Math.floor(cap / tw));
+  var rows = Math.max(1, Math.ceil(H / maxH));
+  var th = Math.ceil(H / rows);
+
+  /* 실제로 그 크기가 만들어지는지 확인하고, 안 되면 한 단계 더 나눕니다 */
+  var guard = 0;
+  while(!canvasOK(tw, th) && guard++ < 4){
+    rows *= 2;
+    th = Math.ceil(H / rows);
   }
+  if (rows > 1 && !canvasOK(tw, th)){
+    cols *= 2;
+    tw = Math.ceil(W / cols);
+    th = Math.ceil(H / Math.max(1, rows));
+  }
+
+  return {
+    k:k, W:W, H:H, cols:cols, rows:rows, tw:tw, th:th,
+    n:cols * rows,
+    full: (cols === 1 && rows === 1)
+  };
+}
+
+/* 한 타일 그리기. ci는 열, ri는 행 (0부터) */
+function renderTile(plan, ci, ri){
+  var x0 = ci * plan.tw, y0 = ri * plan.th;
+  var w = Math.min(plan.tw, plan.W - x0);
+  var h = Math.min(plan.th, plan.H - y0);
   var c = document.createElement('canvas');
   c.width = w; c.height = h;
   var xg = c.getContext('2d');
   xg.imageSmoothingEnabled = true;
   xg.imageSmoothingQuality = 'high';
-
-  for(var i=0;i<st.pl.length;i++){
+  for (var i = 0; i < st.pl.length; i++){
     var p = st.pl[i], it = byId(p.iid);
-    if(!it || !it.img) continue;
-    if(p.y + ph(p) > st.len + 0.6 || p.y < -0.6) continue;   // 넘친 도안 제외
-    drawImg(xg, it.img, p.x*k, p.y*k, pw(p)*k, ph(p)*k, p.rot);
-  }
-  return {canvas:c, dpi:dpi};
-}
-
-/* ---------- 1m 단위 타일 내보내기 (300dpi 유지) ---------- */
-function renderTile(plan, index){
-  var startMm = index * plan.maxMm;
-  var lenMm = Math.min(plan.maxMm, st.len - startMm);
-  var c = document.createElement('canvas');
-  c.width = plan.w;
-  c.height = Math.max(1, Math.round(lenMm * plan.k));
-  var xg = c.getContext('2d');
-  xg.imageSmoothingEnabled = true;
-  xg.imageSmoothingQuality = 'high';
-  for(var i=0;i<st.pl.length;i++){
-    var p = st.pl[i], it = byId(p.iid);
-    if(!it || !it.img) continue;
-    var hMm = ph(p);
-    if(p.y + hMm <= startMm + 0.5) continue;          // 타일 위에서 끝남
-    if(p.y >= startMm + lenMm - 0.5) continue;        // 타일 아래에서 시작
-    drawImg(xg, it.img, p.x*plan.k, (p.y - startMm)*plan.k, pw(p)*plan.k, hMm*plan.k, p.rot);
+    if (!it || !it.img) continue;
+    var px0 = p.x * plan.k, py0 = p.y * plan.k;
+    var pwPx = pw(p) * plan.k, phPx = ph(p) * plan.k;
+    if (px0 > x0 + w || px0 + pwPx < x0) continue;     // 이 타일 밖 (가로)
+    if (py0 > y0 + h || py0 + phPx < y0) continue;     // 이 타일 밖 (세로)
+    drawImg(xg, it.img, px0 - x0, py0 - y0, pwPx, phPx, p.rot);
   }
   return c;
 }
+
+function releaseCanvas(c){
+  try{ c.width = 0; c.height = 0; }catch(e){}
+}
+
+/* 표시용 계획. 실제 파일은 항상 300dpi입니다. */
+function exportPlan(){
+  var plan = tilePlan();
+  return {
+    dpi: 300, full: plan.full, n: plan.n,
+    w: plan.W, h: plan.H,
+    cols: plan.cols, rows: plan.rows
+  };
+}
+
+function updateExportUI(){
+  if(!$('exp-dpi')) return;
+  var p = exportPlan(), meters = st.len/1000;
+  var dpi = $('exp-dpi'), note = $('exp-note'), btn = $('btn-dl');
+  dpi.textContent = '300dpi';
+  dpi.className = '';
+  var base = p.w.toLocaleString('ko-KR') + ' × ' + p.h.toLocaleString('ko-KR') + 'px / 60cm × ' + meters + 'm';
+  note.textContent = p.full
+    ? (base + ' / 한 장')
+    : (base + ' / ' + p.cols + ' × ' + p.rows + '칸, ' + p.n + '장으로 나눔. 순서대로 출력해 이어 붙이거나, 주문하시면 PPP가 한 장으로 합쳐 출력합니다.');
+  if (btn){
+    btn.textContent = p.full ? '출력용 PNG 받기' : ('300dpi ' + p.n + '장으로 나눠 받기');
+  }
+}
+
+$('btn-dl').addEventListener('click', function(){
+  if(!st.pl.length) return;
+  var plan = tilePlan();
+  if (plan.full){ downloadSingle(); } else { downloadTiles(plan); }
+});
+
+function downloadSingle(){
+  var btn = $('btn-dl');
+  btn.disabled = true;
+  $('veil').classList.add('on');
+  $('veil-t').textContent = '출력 파일을 만드는 중';
+  $('veil-s').textContent = '300dpi로 렌더링합니다';
+  setTimeout(function(){
+    try{
+      var plan = tilePlan();
+      var c = renderTile(plan, 0, 0);
+      c.toBlob(function(blob){
+        if(!blob){ failExport(); return; }
+        var name = 'PPP_60cm_' + (st.len/1000) + 'm_300dpi_' + today() + '.png';
+        saveBlob(blob, name);
+        releaseCanvas(c);
+        $('veil').classList.remove('on'); btn.disabled = false;
+        toast(name + ' 저장 / 300dpi / ' + (blob.size/1048576).toFixed(1) + 'MB');
+      }, 'image/png');
+    }catch(e){ failExport(); }
+  }, 50);
+}
+
+function downloadTiles(plan){
+  var btn = $('btn-dl');
+  btn.disabled = true;
+  $('veil').classList.add('on');
+  $('veil-t').textContent = '300dpi 타일을 만드는 중';
+  $('veil-s').textContent = '총 ' + plan.n + '장';
+  var entries = [], i = 0;
+  function fail(){ $('veil').classList.remove('on'); btn.disabled = false; toast('파일을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요'); }
+  function step(){
+    if (i >= plan.n){
+      var zip = zipStore(entries);
+      var name = 'PPP_60cm_' + (st.len/1000) + 'm_300dpi_' + today() + '.zip';
+      saveBlob(zip, name);
+      $('veil').classList.remove('on'); btn.disabled = false;
+      toast(name + ' 저장 / ' + plan.n + '장 / ' + (zip.size/1048576).toFixed(1) + 'MB');
+      return;
+    }
+    $('veil-s').textContent = (i+1) + ' / ' + plan.n + ' 타일';
+    setTimeout(function(){
+      try{
+        var ci = i % plan.cols, ri = Math.floor(i / plan.cols);
+        var c = renderTile(plan, ci, ri);
+        c.toBlob(function(blob){
+          if(!blob){ fail(); return; }
+          blob.arrayBuffer().then(function(ab){
+            entries.push({
+              name: 'PPP_60cm_' + (st.len/1000) + 'm_300dpi_r' + (ri+1) + '-c' + (ci+1) + '.png',
+              bytes: new Uint8Array(ab)
+            });
+            releaseCanvas(c);
+            i++; step();
+          }, fail);
+        }, 'image/png');
+      }catch(e){ fail(); }
+    }, 30);
+  }
+  step();
+}
+
+function failExport(){
+  $('veil').classList.remove('on');
+  var b = $('btn-dl'); if (b) b.disabled = false;
+  toast('파일을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요');
+}
+
+
 
 /* ZIP (무압축 저장 방식) */
 var CRC_T = null;
@@ -1787,51 +1936,6 @@ function saveBlob(blob, name){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 5000);
 }
 
-if($('btn-dl-tile')){
-  $('btn-dl-tile').addEventListener('click', function(){
-    if(!st.pl.length){ toast('먼저 도안을 올려 주세요'); return; }
-    var plan = tilePlan(), btn = this;
-    btn.disabled = true;
-    $('veil').classList.add('on');
-    $('veil-t').textContent = '300dpi 타일을 만드는 중';
-    $('veil-s').textContent = plan.n + '개 타일로 나눕니다';
-    var entries = [], i = 0, cancelled = false;
-
-    function fail(){
-      $('veil').classList.remove('on');
-      btn.disabled = false;
-      toast('파일을 만들지 못했습니다. 길이를 줄여 다시 시도해 주세요');
-    }
-    function finish(){
-      var zip = zipStore(entries);
-      var name = 'PPP_60cm_' + (st.len/1000) + 'm_300dpi_' + today() + '.zip';
-      saveBlob(zip, name);
-      $('veil').classList.remove('on');
-      btn.disabled = false;
-      toast(name + ' 저장 · ' + plan.n + '장 · ' + (zip.size/1048576).toFixed(1) + 'MB');
-    }
-    function step(){
-      if(cancelled) return;
-      if(i >= plan.n){ finish(); return; }
-      $('veil-s').textContent = (i+1) + ' / ' + plan.n + ' 타일 렌더링';
-      setTimeout(function(){
-        try{
-          var c = renderTile(plan, i);
-          c.toBlob(function(blob){
-            if(!blob){ fail(); return; }
-            blob.arrayBuffer().then(function(ab){
-              entries.push({ name: 'PPP_60cm_' + (st.len/1000) + 'm_300dpi_' + (i+1) + 'of' + plan.n + '.png', bytes: new Uint8Array(ab) });
-              i++;
-              step();
-            }, fail);
-          }, 'image/png');
-        }catch(e){ fail(); }
-      }, 40);
-    }
-    step();
-  });
-}
-
 /* ---------- 리사이즈 ---------- */
 var rt, lastW = 0;
 function onResize(){
@@ -1845,6 +1949,7 @@ window.addEventListener('resize', function(){
 if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage.parentElement);
 
 /* ---------- 시작 ---------- */
+if(!PRICE){ toast('단가를 불러오지 못했습니다. 화면을 새로고침해 주세요'); }
 renderRail();
 updateZoomLabel();
 draw();

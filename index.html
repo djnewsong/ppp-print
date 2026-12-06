@@ -454,7 +454,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="tbl-note">1m보다 짧은 길이도 1m 값입니다. 1m 안에 도안을 여러 개 모아 보내면 필름값이 늘지 않고, 인쇄면 보호를 위해 커팅 없이 롤 그대로 지관통에 담아 출고합니다. 5m는 1m당 8,500원, 10m는 1m당 8,000원으로 묶을수록 내려갑니다.</p>
+            <p class="tbl-note">1m보다 짧은 길이도 1m 값입니다. 1m 안에 도안을 여러 개 모아 보내면 필름값이 늘지 않고, 인쇄면 보호를 위해 커팅 없이 롤 그대로 지관통에 담아 출고합니다. 5m는 1m당 8,500원, 10m는 1m당 8,000원으로 묶을수록 내려갑니다. 표에 없는 2m, 3m, 7m 같은 길이는 1m 값을 더해 계산하고(2m 18,000원, 3m 27,000원, 7m 60,500원), 30m 이상은 도매 견적으로 안내합니다.</p>
           </div>
         </div>
         <div class="callout rv">
@@ -785,7 +785,7 @@
 
           <div class="panel on" id="p-film" role="tabpanel" aria-labelledby="t-film">
             <div class="opt-grid" id="film-opts">
-              <button class="opt" aria-pressed="true" data-key="m"><b>60cm × 1m</b><span>최소 주문, 1m부터</span><em>9,000원</em></button>
+              <button class="opt" aria-pressed="true" data-key="m"><b>60cm × 1m</b><span>최소 주문, 1m부터</span><em id="p-film-1">9,000원</em></button>
               <button class="opt" aria-pressed="false" data-key="none" style="opacity:.55;pointer-events:none"><b>출력 폭 60cm</b><span>55cm 출력소보다 같은 1m에 더 많이</span><em>풀폭</em></button>
             </div>
             <div class="qty">
@@ -797,14 +797,14 @@
                 <span class="unit" id="u-film">m</span>
               </div>
             </div>
-            <p class="hint" id="hint-film"><span class="dot"></span><span>1m 한 롤에 도안을 여러 개 채워도 값은 같습니다. <b>5m 42,500원, 10m 80,000원</b>으로 1m당 값이 내려갑니다.</span></p>
+            <p class="hint" id="hint-film"><span class="dot"></span><span>1m 한 롤에 도안을 여러 개 채워도 값은 같습니다. <b id="hint-film-price">5m 42,500원, 10m 80,000원</b>으로 1m당 값이 내려갑니다.</span></p>
           </div>
 
           <div class="panel" id="p-press" role="tabpanel" aria-labelledby="t-press">
             <div class="opt-grid" id="press-opts">
-              <button class="opt" aria-pressed="true" data-key="a4"><b>앞판 A4</b><span>21 × 28cm</span><em>5~9장 6,500원</em></button>
-              <button class="opt" aria-pressed="false" data-key="chest"><b>왼가슴, 소매</b><span>10 × 10cm</span><em>5~9장 4,000원</em></button>
-              <button class="opt" aria-pressed="false" data-key="a3"><b>등판 A3</b><span>28 × 42cm</span><em>5~9장 8,500원</em></button>
+              <button class="opt" aria-pressed="true" data-key="a4"><b>앞판 A4</b><span>21 × 28cm</span><em id="p-press-a4">5~9장 6,500원</em></button>
+              <button class="opt" aria-pressed="false" data-key="chest"><b>왼가슴, 소매</b><span>10 × 10cm</span><em id="p-press-chest">5~9장 4,000원</em></button>
+              <button class="opt" aria-pressed="false" data-key="a3"><b>등판 A3</b><span>28 × 42cm</span><em id="p-press-a3">5~9장 8,500원</em></button>
               <button class="opt" aria-pressed="false" data-key="none" style="opacity:.55;pointer-events:none"><b>앞뒤 두 곳</b><span>두 곳 조합은 상담</span><em>별도 견적</em></button>
             </div>
             <div class="qty">
@@ -883,7 +883,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="tbl-note">필름 배송비 5,000원 별도. 1m 안에 도안을 여러 개 모아 보내면 필름값이 늘지 않습니다.</p>
+            <p class="tbl-note">필름 배송비 5,000원 별도. 1m 안에 도안을 여러 개 모아 보내면 필름값이 늘지 않습니다. 표에 없는 2m, 3m, 7m는 1m 값을 더해 계산하고, 30m 이상은 도매 견적으로 안내합니다.</p>
           </div>
           <div>
             <div class="tbl-head"><h3>프레스 임가공</h3><span>내 옷 기준, 필름과 프레스와 검수와 OPP 포장 포함</span></div>
@@ -1062,6 +1062,13 @@
         </ul>
       </div>
     </div>
+    <div class="ft-biz">
+      <span><b>상호</b> 주식회사 동방인터내셔날</span>
+      <span><b>대표</b> 송호운</span>
+      <span><b>사업자등록번호</b> 140-88-02774</span>
+      <span><b>주소</b> 대구광역시 북구 침산로 238, 지하 101호</span>
+      <span><b>문의</b> <a href="tel:01040319191">010-4031-9191</a></span>
+    </div>
     <div class="ft-btm">
       <span>PPP 프린트 상담 및 주문 접수 전용 | 문의 010-4031-9191 | 카카오톡 채널 PPP</span>
       <span>© 2026 PPP. 모든 금액은 부가세 포함입니다.</span>
@@ -1072,6 +1079,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/config.js" defer></script>
+<script src="assets/pricing.js" defer></script>
 <script src="assets/order.js" defer></script>
 <script src="assets/site.js" defer></script>
 </body>

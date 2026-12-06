@@ -846,6 +846,14 @@ td.v .sub{display:block;margin-top:3px;font-size:10.5px;font-weight:400;color:va
   margin-top:clamp(30px,4vw,52px);padding-top:20px;border-top:1px solid var(--line);
   font-family:"Space Grotesk",sans-serif;font-size:10px;letter-spacing:.06em;color:var(--ink-38);
 }
+.ft-biz{
+  display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:clamp(26px,3.4vw,44px);
+  font-size:11.5px;line-height:1.7;color:var(--ink-38);
+}
+.ft-biz span{display:inline-flex;gap:7px}
+.ft-biz b{font-weight:600;color:var(--ink-70)}
+.ft-biz a{border-bottom:1px solid var(--line-strong)}
+.ft-biz a:hover{color:var(--ink)}
 
 /* ---------- toast ---------- */
 .toast{
