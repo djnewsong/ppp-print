@@ -242,7 +242,9 @@
       el("rc-note").textContent = note;
 
       window.__quoteLines = lines;
-      window.__quote = first.k + " / " + first.v + " = " + (q.total == null ? "상담 견적" : won(q.total)) + (q.ship ? " (배송비 포함)" : " (배송비 별도)");
+      window.__quote = q.total == null
+        ? (first.k + " = 30m 이상 도매 상담 견적")
+        : (first.k + " / " + first.v + " = " + won(q.total) + (q.ship ? " (배송비 포함)" : " (배송비 별도)"));
     }
 
     var copyBtn = el("rc-copy");
