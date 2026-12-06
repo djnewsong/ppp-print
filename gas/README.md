@@ -30,7 +30,7 @@
 ## 동작
 
 - 주문마다 `PPP 주문 접수 / yyyy-MM / PPP-YYMMDD-XXXX 이름` 폴더를 만들고 도안 파일, `주문서.txt`, `주문서.json`을 저장합니다.
-- `NOTIFY_EMAIL`로 주문 내용과 파일을 메일로 보냅니다. 첨부 합계가 20MB를 넘으면 파일은 붙이지 않고 폴더 링크만 보냅니다.
+- `NOTIFY_EMAIL`로 주문 내용과 파일을 메일로 보내고 `NOTIFY_CC`를 참조로 겁니다. 첨부 합계가 20MB를 넘으면 파일은 붙이지 않고 폴더 링크만 보냅니다.
 - 사이트로 돌려주는 값: `{"ok":true,"orderNo":"...","folderUrl":"...","files":2,"mail":true}`
 
 ## 주의

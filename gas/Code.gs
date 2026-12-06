@@ -1,5 +1,5 @@
 /**
- * PPP 주문 접수 웹앱 (Google Apps Script) v4 초안
+ * PPP 주문 접수 웹앱 (Google Apps Script) v5 (2026-12-07 printpiecepeople@gmail.com 이관)
  * ------------------------------------------------------------
  * v3(2026-11-30)에서 바뀐 것
  *   1) 주문이 들어오면 구글 캘린더에 [PPP 주문] 일정을 만듭니다.
@@ -25,7 +25,7 @@
  */
 
 var CONFIG = {
-  NOTIFY_EMAIL: 'procyon2@naver.com',   // 주문 알림 메일 (이 계정 Gmail이 꺼져 있으면 실패, 접수는 계속)
+  NOTIFY_EMAIL: 'printpiecepeople@gmail.com', NOTIFY_CC: 'procyon2@naver.com', // 주문 알림 메일 (이 계정 Gmail이 꺼져 있으면 실패, 접수는 계속)
   ROOT_FOLDER: 'PPP 주문 접수',          // 드라이브 최상위 폴더 이름
   LEDGER_NAME: 'PPP 주문 장부',          // 주문 장부 스프레드시트 이름
   LEDGER_SHEET: '주문',
@@ -58,11 +58,11 @@ function doGet(e) {
   if (p.callback) {
     var obj = p.check
       ? checkOrder(String(p.check))
-      : { ok: true, service: 'PPP order', version: 4, time: new Date().toISOString() };
+      : { ok: true, service: 'PPP order', version: 5, time: new Date().toISOString() };
     return reply(p, obj);
   }
   if (p.check) return json(checkOrder(String(p.check)));
-  return json({ ok: true, service: 'PPP order', version: 4, time: new Date().toISOString() });
+  return json({ ok: true, service: 'PPP order', version: 5, time: new Date().toISOString() });
 }
 
 /* JSONP와 일반 JSON을 같은 함수로 돌려줍니다. */
@@ -136,7 +136,7 @@ function doPost(e) {
       calendar: cal,
       ledger: ledger,
       telegram: tg,
-      version: 4
+      version: 5
     });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -341,7 +341,7 @@ function hitSheet() {
 
 /* ---------- 자체 점검 (주문 폴더를 만들지 않음) ---------- */
 function selftest() {
-  var out = { ok: true, version: 4 };
+  var out = { ok: true, version: 5 };
   try {
     var cal = CalendarApp.getDefaultCalendar();
     var now = new Date();
@@ -361,7 +361,7 @@ function selftest() {
     out.ledger = { ok: false, error: String(err2 && err2.message ? err2.message : err2) };
   }
   out.telegram = pushTelegram('[PPP] 점검 알림입니다. 실제 주문이 아닙니다.');
-  out.mail = { ok: false, note: 'Gmail 서비스가 꺼진 계정이면 실패합니다. 접수는 계속됩니다.' };
+  out.mail = (function () { try { var o = { name: 'PPP 주문 접수' }; if (CONFIG.NOTIFY_CC) o.cc = CONFIG.NOTIFY_CC; GmailApp.sendEmail(CONFIG.NOTIFY_EMAIL, '[PPP] 메일 점검', 'PPP 주문 접수 메일 점검입니다. 실제 주문이 아닙니다. 이 메일이 보이면 주문 알림이 정상 동작합니다.', o); return { ok: true, to: CONFIG.NOTIFY_EMAIL, cc: CONFIG.NOTIFY_CC || '' }; } catch (e3) { return { ok: false, error: String(e3 && e3.message ? e3.message : e3) }; } })();
   return out;
 }
 
@@ -436,7 +436,7 @@ function sendMail(data, text, files, folder) {
       esc(text) + '</pre>' +
     '</div>';
 
-  var opts = { name: 'PPP 주문 접수', htmlBody: html };
+  var opts = { name: 'PPP 주문 접수', htmlBody: html }; if (CONFIG.NOTIFY_CC) opts.cc = CONFIG.NOTIFY_CC;
   var totalSize = files.reduce(function (a, f) { return a + f.getSize(); }, 0);
   if (files.length && totalSize <= CONFIG.MAIL_ATTACH_LIMIT) {
     opts.attachments = files;
