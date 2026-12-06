@@ -677,6 +677,9 @@ function undo(){
   var h = st.hist.pop();
   st.len = h.len;
   st.pl = h.pl.filter(function(p){ return byId(p.iid); });
+  st.items.forEach(function(it){
+    it.qty = st.pl.filter(function(p){ return p.iid===it.id; }).length;
+  });
   st.sel = null; st.picked = false;
   renderAll(); updateUndo();
   toast('직전 배치로 되돌렸습니다');
@@ -1486,13 +1489,15 @@ function removePlacement(i){
   renderAll();
 }
 function removeItem(id){
-  pushHist();
   st.pl = st.pl.filter(function(p){ return p.iid!==id; });
   var it = byId(id);
   if(it && it.url) URL.revokeObjectURL(it.url);
   st.items = st.items.filter(function(i){ return i.id!==id; });
   st.sel = null;
+  /* 파일을 이미 놓아 주었으니, 지우기 전 배치로 되돌릴 수 없습니다. */
+  st.hist = [];
   renderAll();
+  updateUndo();
 }
 function rotateItem(id){
   var it = byId(id);
@@ -1708,7 +1713,9 @@ $('btn-clear').addEventListener('click', function(){
   if(!confirm('올린 도안을 모두 지울까요?')) return;
   st.items.forEach(function(it){ if(it.url) URL.revokeObjectURL(it.url); });
   st.items = []; st.pl = []; st.sel = null;
+  st.hist = [];
   renderAll();
+  updateUndo();
 });
 
 document.querySelector('.zoom').addEventListener('click', function(e){
