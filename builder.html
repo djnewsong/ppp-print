@@ -228,11 +228,11 @@ h1 em{font-style:normal;color:var(--yellow)}
 
 /* ---------- stage ---------- */
 .stage-col{min-width:0}
-.stage-bar{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-bottom:0;background:rgba(10,10,12,.94);flex-wrap:wrap;position:sticky;top:60px;z-index:20;backdrop-filter:blur(12px)}
-.stage-bar .dim{font-size:11px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums}
-.stage-bar .sep{width:1px;height:12px;background:var(--line-strong)}
-.stage-bar .sel{font-size:10.5px;color:var(--ink-50);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
-.zoom{margin-left:auto;display:flex;align-items:center;gap:0}
+.stage-bar{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-bottom:0;background:rgba(10,10,12,.94);flex-wrap:nowrap;position:sticky;top:60px;z-index:20;backdrop-filter:blur(12px)}
+.stage-bar .dim{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.stage-bar .sep{flex:0 0 auto;width:1px;height:12px;background:var(--line-strong)}
+.stage-bar .sel{flex:1 1 auto;min-width:0;font-size:10.5px;color:var(--ink-50);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoom{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:0}
 .zoom button{width:26px;height:26px;border:1px solid var(--line);background:#15151A;font-size:12px;line-height:1;display:grid;place-items:center;color:var(--ink-70);transition:border-color .15s,color .15s}
 .zoom button:hover{border-color:var(--ink);color:var(--ink)}
 .zoom .zt{font-size:9.5px;font-weight:600;color:var(--ink-50);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
@@ -242,6 +242,7 @@ h1 em{font-style:normal;color:var(--yellow)}
 .stage-wrap::-webkit-scrollbar{width:6px;height:6px}
 .stage-wrap::-webkit-scrollbar-thumb{background:rgba(245,245,240,.22)}
 #cv{display:block;touch-action:none;cursor:default}
+#cv.touchpan{touch-action:pan-y}
 .stage-foot{display:flex;gap:16px;flex-wrap:wrap;padding:7px 1px 0;font-size:9.5px;color:var(--ink-50);line-height:1.5;letter-spacing:.01em}
 .stage-foot i{display:inline-block;width:7px;height:7px;margin-right:4px;vertical-align:0;border:1.5px solid var(--blue)}
 .stage-foot i.b{border-color:var(--red)}
@@ -259,6 +260,24 @@ h1 em{font-style:normal;color:var(--yellow)}
 .stage-tools .bf-l b{font-size:12px}
 .stage-tools .bf-l em{font-size:9px}
 .stage-tools .fill-hint{margin-top:6px}
+
+/* 조작 콘솔: 잠금, 되돌리기, 격자, 간격 */
+.st-tools2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 11px;border:1px solid var(--line);background:#15151A;font-size:10.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-70);white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.chip:hover{border-color:var(--line-strong);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip[aria-pressed="true"]:hover{background:#FFFFFF;border-color:#FFFFFF;color:var(--paper)}
+.chip:disabled{opacity:.32;cursor:not-allowed}
+.chip:disabled:hover{border-color:var(--line);color:var(--ink-70)}
+.seg{display:inline-flex;align-items:center;height:30px;border:1px solid var(--line);background:#15151A}
+.seg button{height:28px;min-width:34px;padding:0 8px;font-size:10px;font-weight:600;color:var(--ink-50);display:grid;place-items:center;transition:background .15s,color .15s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.gstep{display:inline-flex;align-items:center;height:30px;border:1px solid var(--line);background:#15151A}
+.gstep button{width:27px;height:28px;display:grid;place-items:center;font-size:13px;line-height:1;color:var(--ink-50)}
+.gstep button:hover{background:var(--paper);color:var(--ink)}
+.gstep b{min-width:44px;text-align:center;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 
 /* ---------- how ---------- */
 .how{border-top:1px solid var(--line);margin-top:clamp(24px,3.4vw,44px);padding-block:clamp(22px,3vw,38px)}
@@ -331,12 +350,18 @@ h1 em{font-style:normal;color:var(--yellow)}
   .st-row{gap:6px}
   .stage-tools{padding:8px 0 6px}
   .st-act{order:1;flex:1 1 100%}
-  .st-t{order:2;flex:0 0 auto}
+  .st-row>.st-t{order:2;flex:0 0 auto}
   .stage-tools .lens{order:2;flex:1 1 auto;min-width:0}
   .stage-tools .btn-fill{flex:1;min-width:0}
   .stage-tools .btn-nest{flex:0 0 auto}
-  .stage-band{padding:8px 0 4px}
-  .stage-wrap{max-height:52vh}
+  .st-tools2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:3px;margin-inline:-1px;padding-inline:1px}
+  .st-tools2::-webkit-scrollbar{display:none}
+  .st-tools2>*{flex:0 0 auto}
+  .st-tools2 .st-t{display:none}
+  .st-tools2 .lb-grid{display:inline}
+  .st-tools2 .chip{padding:0 10px}
+  .stage-band{padding:12px 0 6px}
+  .stage-wrap{max-height:58vh}
   .how-grid{grid-template-columns:1fr;gap:14px}
   .bb-in{height:auto;grid-template-columns:1fr;gap:5px;padding-block:8px}
   .bb-price{display:flex;align-items:baseline;gap:9px}
@@ -346,8 +371,8 @@ h1 em{font-style:normal;color:var(--yellow)}
   .bb-gauge{order:2}
   .bb-gauge .bar{height:2px}
   .bb-gauge .lb{margin-top:3px;font-size:9px}
-  .bb-act{order:3;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
-  .bb-act .btn{height:40px;padding:0 4px;font-size:11px;letter-spacing:-.01em}
+  .bb-act{order:3;display:grid;grid-template-columns:0.95fr 1fr 1.3fr;gap:5px}
+  .bb-act .btn{height:42px;padding:0 6px;font-size:10.5px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
   .bb-act .btn-dark{min-width:0}
   .bb-act .btn-up{display:inline-flex}
   .toast{bottom:172px}
@@ -430,10 +455,26 @@ h1 em{font-style:normal;color:var(--yellow)}
             <button type="button" class="btn btn-fill" id="btn-fill">
               <span class="bf-l"><b>꽉 채우기</b><em id="fill-target">올린 도안 전체</em></span>
             </button>
-            <button type="button" class="btn btn-line btn-nest" id="btn-nest">여백 정리</button>
+            <button type="button" class="btn btn-line btn-nest" id="btn-align">자동 정렬</button>
           </div>
         </div>
-        <p class="fill-hint">버튼 한 번이면 지금 고른 길이에 들어가는 최대 수량으로 채웁니다. 도안을 클릭하면 그 도안만 채웁니다.</p>
+        <div class="st-tools2" role="group" aria-label="배치 조작">
+          <button type="button" class="chip" id="btn-lock" aria-pressed="false" title="켜면 캔버스를 눌러도 도안이 움직이지 않습니다">잠금</button>
+          <button type="button" class="chip" id="btn-undo" disabled title="직전 배치로 되돌립니다">되돌리기</button>
+          <span class="st-t lb-grid" style="margin-left:3px">격자</span>
+          <div class="seg" id="grid-seg">
+            <button type="button" data-grid="0" aria-pressed="true">끔</button>
+            <button type="button" data-grid="10" aria-pressed="false">1cm</button>
+            <button type="button" data-grid="50" aria-pressed="false">5cm</button>
+          </div>
+          <span class="st-t lb-gap" style="margin-left:3px">간격</span>
+          <div class="gstep" role="group" aria-label="도안 사이 간격">
+            <button type="button" id="gap-minus" aria-label="간격 줄이기">−</button>
+            <b id="gap-v">5mm</b>
+            <button type="button" id="gap-plus" aria-label="간격 늘리기">+</button>
+          </div>
+        </div>
+        <p class="fill-hint">꽉 채우면 배치가 자동으로 잠깁니다. 옮길 때는 잠금을 풀고, 흐트러지면 자동 정렬로 다시 반듯하게 맞추세요.</p>
       </div>
       <div class="stage-band">
         <div class="stage-wrap" id="stage">
@@ -444,7 +485,7 @@ h1 em{font-style:normal;color:var(--yellow)}
         <span><i></i>선택</span>
         <span><i class="b"></i>겹침, 넘침</span>
         <span><i class="c"></i>투명 배경</span>
-        <span>도안을 끌어 옮기면 1mm 단위로 붙습니다. 모서리에 가까우면 자동으로 맞춰집니다.</span>
+        <span>도안을 끌어 옮기면 1mm 단위로 붙습니다. 격자를 켜면 격자선과 중앙선, 이웃 도안 선에 맞춰집니다.</span>
       </div>
     </section>
 
@@ -455,7 +496,7 @@ h1 em{font-style:normal;color:var(--yellow)}
         <label class="drop" id="drop" for="file">
           <span class="ico"></span>
           <b>도안 파일 올리기</b>
-          <span>PNG, JPG, WebP · 여러 개 한 번에<br>투명 배경 PNG를 권합니다</span>
+          <span>PNG, JPG, WebP, 여러 개 한 번에<br>투명 배경 PNG를 권합니다</span>
           <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
         </label>
 
@@ -477,8 +518,11 @@ h1 em{font-style:normal;color:var(--yellow)}
           <select id="gap">
             <option value="0">0mm</option>
             <option value="2">2mm</option>
+            <option value="3">3mm</option>
             <option value="5" selected>5mm</option>
             <option value="10">10mm</option>
+            <option value="20">20mm</option>
+            <option value="30">30mm</option>
           </select>
         </div>
         <div class="srow">
@@ -576,6 +620,9 @@ var st = {
   len: 1000,
   gap: 5,
   lock: true,
+  placeLock: false, // 배치 잠금: 켜면 캔버스에서 도안이 밀리지 않음
+  grid: 0,          // 격자 단위 mm. 0이면 끔
+  hist: [],         // 되돌리기 히스토리
   zoom: 1,
   sel: null,        // 선택된 배치 index
   picked: false,    // 사용자가 직접 고른 도안인지
@@ -607,6 +654,79 @@ function toast(msg){
 
 function pw(p){ var it=byId(p.iid); if(!it) return 0; return p.rot ? it.h : it.w; }
 function ph(p){ var it=byId(p.iid); if(!it) return 0; return p.rot ? it.w : it.h; }
+
+/* ---------- 되돌리기 히스토리 ---------- */
+var HIST_MAX = 20;
+function snapState(){
+  return { len: st.len, pl: st.pl.map(function(p){ return { iid:p.iid, x:p.x, y:p.y, rot:p.rot }; }) };
+}
+function pushHist(){
+  var s = snapState();
+  var last = st.hist[st.hist.length-1];
+  if(last && JSON.stringify(last) === JSON.stringify(s)) return;
+  st.hist.push(s);
+  if(st.hist.length > HIST_MAX) st.hist.shift();
+  updateUndo();
+}
+function updateUndo(){
+  var b = $('btn-undo');
+  if(b) b.disabled = !st.hist.length;
+}
+function undo(){
+  if(!st.hist.length) return;
+  var h = st.hist.pop();
+  st.len = h.len;
+  st.pl = h.pl.filter(function(p){ return byId(p.iid); });
+  st.sel = null; st.picked = false;
+  renderAll(); updateUndo();
+  toast('직전 배치로 되돌렸습니다');
+}
+
+/* ---------- 배치 잠금 ---------- */
+function setPlaceLock(on, quiet){
+  st.placeLock = !!on;
+  var b = $('btn-lock');
+  if(b) b.setAttribute('aria-pressed', st.placeLock ? 'true' : 'false');
+  cv.classList.toggle('touchpan', st.placeLock);
+  if(st.placeLock) cv.style.cursor = 'default';
+  if(!quiet) toast(st.placeLock ? '배치를 잠갔습니다. 옮기려면 잠금을 먼저 풀어 주세요' : '잠금을 풀었습니다. 도안을 끌어 옮길 수 있습니다');
+}
+
+/* ---------- 격자 ---------- */
+function setGrid(unit){
+  st.grid = unit || 0;
+  var btns = document.querySelectorAll('#grid-seg button');
+  Array.prototype.forEach.call(btns, function(x){
+    x.setAttribute('aria-pressed', String(parseInt(x.getAttribute('data-grid'),10) === st.grid));
+  });
+  draw();
+}
+
+/* ---------- 도안 사이 간격 ---------- */
+var GAPS = [0,2,3,5,10,20,30];
+function syncGapUI(){
+  var g = $('gap');
+  if(g) g.value = String(st.gap);
+  var t = $('gap-v');
+  if(t) t.textContent = st.gap + 'mm';
+  var mi = $('gap-minus'), pl = $('gap-plus');
+  if(mi) mi.disabled = st.gap <= GAPS[0];
+  if(pl) pl.disabled = st.gap >= GAPS[GAPS.length-1];
+}
+function setGap(v){
+  st.gap = clamp(Math.round(v), 0, 50);
+  syncGapUI();
+  draw();
+}
+function stepGap(dir){
+  var i = GAPS.indexOf(st.gap), k = 0;
+  if(i < 0){ while(k < GAPS.length-1 && GAPS[k] < st.gap) k++; i = k; }
+  else i = clamp(i + dir, 0, GAPS.length-1);
+  st.gap = GAPS[i];
+  syncGapUI();
+  draw();
+  toast('도안 사이 간격 ' + st.gap + 'mm');
+}
 
 /* 사이트 계산기와 같은 단가 소스(pricing.js)를 씁니다 */
 function filmPrice(q){
@@ -737,6 +857,37 @@ function findSpot(w,h,gap){
   var bottom = MARGIN;
   for(var k=0;k<st.pl.length;k++){ bottom = Math.max(bottom, st.pl[k].y + ph(st.pl[k]) + gap); }
   return { x: MARGIN, y: Math.max(bottom, st.len + 6) };
+}
+
+/* ---------- 격자, 중앙선, 이웃 도안 선에 스냅 ---------- */
+/* 화면에서 손이 닿는 거리(px)를 mm로 바꿔 잡습니다. 확대할수록 더 정밀해집니다. */
+function snapMM(v, size, axis, self){
+  var lim = axis === 'x' ? SHEET_W : st.len;
+  var s = fitScale() * st.zoom;
+  if(!s) s = 1;
+  var tol = st.grid ? st.grid/2 : Math.min(6, 6/s);
+  var cands = [0, lim - size, (lim - size)/2];
+  if(st.grid){
+    var u = st.grid;
+    cands.push(Math.round(v/u)*u);
+    cands.push(Math.round((v + size)/u)*u - size);
+    /* 격자를 켰을 때만 이웃 도안 선에도 맞춥니다. */
+    for(var i=0;i<st.pl.length;i++){
+      if(i === self) continue;
+      var p = st.pl[i];
+      var p0 = axis === 'x' ? p.x : p.y;
+      var ps = axis === 'x' ? pw(p) : ph(p);
+      cands.push(p0);
+      cands.push(p0 + ps);
+      cands.push(p0 + ps - size);
+    }
+  }
+  var best = v, bd = tol + 0.001;
+  for(var k=0;k<cands.length;k++){
+    var d = Math.abs(cands[k] - v);
+    if(d < bd){ bd = d; best = cands[k]; }
+  }
+  return clamp(Math.round(best*10)/10, 0, Math.max(0, lim - size));
 }
 
 /* ---------- 자동 배치 (MaxRects BSSF) ---------- */
@@ -925,6 +1076,7 @@ function autoFill(){
 
   if(!placed.length){ ROT_OK = true; toast('배치할 자리를 찾지 못했습니다'); return; }
 
+  pushHist();
   st.pl = placed;
   st.items.forEach(function(it){ it.qty = counts[it.id] || 0; });
   st.sel = null;
@@ -933,58 +1085,65 @@ function autoFill(){
 
   renderAll();
   stage.scrollTop = 0;
+  setPlaceLock(true, true);
 
   var pct = Math.round(usedLen()/st.len*100);
-  var msg = (st.len/1000) + 'm에 ' + placed.length + '장, ' + pct + '% 채웠습니다';
+  var msg = (st.len/1000) + 'm에 ' + placed.length + '장, ' + pct + '% 채웠습니다. 배치는 잠갔습니다';
   if(tooBig.length) msg += ' (' + tooBig[0].name.slice(0,10) + '은 너무 커서 빠짐)';
   toast(msg);
 }
 
-function nest(){
+/* ---------- 자동 정렬: 올린 개수는 그대로, 줄과 간격을 반듯하게 ---------- */
+function autoAlign(){
   if(!st.pl.length){ toast('먼저 도안을 올려 주세요'); return; }
+  pushHist();
   var gap = st.gap, W = SHEET_W - MARGIN*2;
-  var list = st.pl.map(function(p,i){
-    var it = byId(p.iid);
-    return { ref:i, w:(p.rot? it.h : it.w), h:(p.rot? it.w : it.h) };
+  var list = [];
+  for(var i=0;i<st.pl.length;i++){
+    var p = st.pl[i], it = byId(p.iid);
+    if(!it) continue;
+    list.push({ i:i, w:(p.rot ? it.h : it.w), h:(p.rot ? it.w : it.h) });
+  }
+  /* 큰 것부터 줄을 채워 높이를 맞춥니다. 같은 크기는 올린 순서를 지킵니다. */
+  list.sort(function(a,b){
+    var d = b.h - a.h;
+    if(Math.abs(d) > 0.05) return d;
+    d = b.w - a.w;
+    if(Math.abs(d) > 0.05) return d;
+    return a.i - b.i;
   });
-  var res = null, bestScore = Infinity;
-  ['area','height','width'].forEach(function(mode){
-    var trial = packAll(list.map(function(o){ return {ref:o.ref, w:o.w, h:o.h}; }), W, gap, mode);
-    var bottom = 0, failed = 0;
-    trial.forEach(function(t, idx){
-      if(t.x === null){ failed++; return; }
-      var o = list[idx];
-      var hh = (t.rot ? o.w : o.h);
-      bottom = Math.max(bottom, t.y + hh);
-    });
-    var score = failed*1e6 + bottom;
-    if(score < bestScore){ bestScore = score; res = trial; }
-  });
-  var maxB = 0, over = [];
+  var rows = [], row = [], rw = 0, rh = 0;
+  for(var k=0;k<list.length;k++){
+    var o = list[k];
+    var add = (row.length ? gap : 0) + o.w;
+    if(row.length && rw + add > W + 0.01){ rows.push({ r:row, h:rh }); row = []; rw = 0; rh = 0; }
+    row.push(o);
+    rw += (row.length > 1 ? gap : 0) + o.w;
+    rh = Math.max(rh, o.h);
+  }
+  if(row.length) rows.push({ r:row, h:rh });
 
-  res.forEach(function(r){
-    var p = st.pl[r.ref];
-    if(r.x===null){ over.push(r.ref); return; }
-    p.x = r.x + MARGIN; p.y = r.y + MARGIN; p.rot = r.rot;
-    maxB = Math.max(maxB, p.y + ph(p));
-  });
+  var y = MARGIN, bottom = MARGIN;
+  for(var ri=0; ri<rows.length; ri++){
+    var R = rows[ri], x = MARGIN;
+    for(var qi=0; qi<R.r.length; qi++){
+      var o2 = R.r[qi], p2 = st.pl[o2.i];
+      p2.x = Math.round(x*10)/10;
+      p2.y = Math.round((y + (R.h - o2.h)/2)*10)/10;
+      x += o2.w + gap;
+      bottom = Math.max(bottom, p2.y + o2.h);
+    }
+    y += R.h + gap;
+  }
 
-  var oy = Math.max(maxB + (over.length?6:0), MARGIN);
-  over.forEach(function(i){
-    var p = st.pl[i];
-    p.x = MARGIN; p.y = oy; p.rot = 0;
-    oy += ph(p) + gap;
-  });
-
-  var used = over.length ? oy : Math.ceil((maxB + MARGIN)*10)/10;
-  var need = LENS.filter(function(L){ return L >= used-0.5; })[0];
-  if(need && need > st.len) st.len = need;
-
-  st.sel = null;
+  st.sel = null; st.picked = false;
   renderAll();
   stage.scrollTop = 0;
-  if(used > st.len) toast('도안이 ' + cm(used) + 'cm 필요합니다. 더 긴 길이를 고르세요');
-  else toast('자동 배치 완료. ' + Math.round(used/st.len*100) + '%를 채웠습니다');
+  setPlaceLock(true, true);
+  var need = Math.ceil(bottom + MARGIN);
+  var over = overflowCount();
+  if(over > 0) toast('자동 정렬했습니다. ' + cm(need) + 'cm가 필요해 ' + over + '개가 지금 길이를 넘습니다');
+  else toast('자동 정렬 완료. ' + rows.length + '줄로 반듯하게 맞췄습니다');
 }
 
 /* ---------- 계산 ---------- */
@@ -1065,14 +1224,44 @@ function draw(){
   g.fillRect(X(0), Y(0), SHEET_W*s, st.len*s);
   g.restore();
 
-  /* 격자 (확대했을 때만) */
-  if(s*10 >= 9){
-    g.strokeStyle = 'rgba(245,245,240,.06)';
+  /* 격자: 1cm 또는 5cm 눈금과 중앙선. 켰을 때만 그립니다. */
+  if(st.grid){
+    var u = st.grid;
+    g.save();
+    g.beginPath(); g.rect(X(0), Y(0), SHEET_W*s, st.len*s); g.clip();
     g.lineWidth = 1;
     g.beginPath();
-    for(var x=50; x<SHEET_W; x+=50){ var px=Math.round(X(x))+.5; g.moveTo(px,Y(0)); g.lineTo(px,Y(st.len)); }
-    for(var y=50; y<st.len; y+=50){ var py=Math.round(Y(y))+.5; g.moveTo(X(0),py); g.lineTo(X(SHEET_W),py); }
+    for(var gx=u; gx<SHEET_W-0.01; gx+=u){
+      if(gx % 50 === 0) continue;
+      var gxp = Math.round(X(gx))+.5;
+      g.moveTo(gxp, Y(0)); g.lineTo(gxp, Y(st.len));
+    }
+    for(var gy=u; gy<st.len-0.01; gy+=u){
+      if(gy % 50 === 0) continue;
+      var gyp = Math.round(Y(gy))+.5;
+      g.moveTo(X(0), gyp); g.lineTo(X(SHEET_W), gyp);
+    }
+    g.strokeStyle = 'rgba(245,245,240,.09)';
     g.stroke();
+    g.beginPath();
+    for(var mx=50; mx<SHEET_W-0.01; mx+=50){
+      var mxp = Math.round(X(mx))+.5;
+      g.moveTo(mxp, Y(0)); g.lineTo(mxp, Y(st.len));
+    }
+    for(var my=50; my<st.len-0.01; my+=50){
+      var myp = Math.round(Y(my))+.5;
+      g.moveTo(X(0), myp); g.lineTo(X(SHEET_W), myp);
+    }
+    g.strokeStyle = 'rgba(245,245,240,.20)';
+    g.stroke();
+    g.strokeStyle = 'rgba(224,163,42,.38)';
+    g.setLineDash([5,4]);
+    g.beginPath();
+    g.moveTo(Math.round(X(SHEET_W/2))+.5, Y(0)); g.lineTo(Math.round(X(SHEET_W/2))+.5, Y(st.len));
+    g.moveTo(X(0), Math.round(Y(st.len/2))+.5); g.lineTo(X(SHEET_W), Math.round(Y(st.len/2))+.5);
+    g.stroke();
+    g.setLineDash([]);
+    g.restore();
   }
 
   drawRuler(s, total);
@@ -1147,7 +1336,7 @@ function draw(){
     g.font = '600 13px "Pretendard Variable",Pretendard,sans-serif';
     g.fillText('도안을 올리면 여기에 채워집니다', cx, cy);
     g.font = '400 10.5px "Pretendard Variable",Pretendard,sans-serif';
-    g.fillText('PNG · JPG · WebP  /  투명 배경 권장', cx, cy+19);
+    g.fillText('PNG, JPG, WebP  /  투명 배경 권장', cx, cy+19);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
 }
@@ -1219,15 +1408,27 @@ function hit(p){
   }
   return -1;
 }
-var drag = null;
+var drag = null, tap = null;
+
+function selectAt(p){
+  var i = hit(p);
+  st.sel = i >= 0 ? i : null;
+  st.picked = i >= 0;
+  renderRail(); draw(); updateBar();
+}
 
 cv.addEventListener('pointerdown', function(e){
+  /* 잠근 상태: 도안을 잡지 않고 화면 스크롤만 합니다. 짧게 누르면 선택만 됩니다. */
+  if(st.placeLock){
+    tap = { x:e.clientX, y:e.clientY };
+    return;
+  }
   var p = ptMM(e), i = hit(p);
   if(i<0){ st.sel=null; st.picked=false; renderRail(); draw(); updateBar(); return; }
   st.sel = i;
   st.picked = true;
   var q = st.pl[i];
-  drag = { i:i, dx:p.x-q.x, dy:p.y-q.y };
+  drag = { i:i, dx:p.x-q.x, dy:p.y-q.y, moved:false };
   cv.setPointerCapture(e.pointerId);
   cv.style.cursor = 'grabbing';
   renderRail(); draw(); updateBar();
@@ -1236,24 +1437,28 @@ cv.addEventListener('pointerdown', function(e){
 
 cv.addEventListener('pointermove', function(e){
   if(!drag){
-    cv.style.cursor = hit(ptMM(e))>=0 ? 'grab' : 'default';
+    if(!st.placeLock) cv.style.cursor = hit(ptMM(e))>=0 ? 'grab' : 'default';
     return;
   }
+  if(!drag.moved){ drag.moved = true; pushHist(); }
   var p = ptMM(e), q = st.pl[drag.i];
   var w = pw(q), h = ph(q);
-  var nx = Math.round(p.x - drag.dx), ny = Math.round(p.y - drag.dy);
-  if(nx < 3) nx = 0;
-  if(Math.abs(nx + w - SHEET_W) < 3) nx = SHEET_W - w;
-  if(ny < 3) ny = 0;
-  if(Math.abs(ny + h - st.len) < 3) ny = st.len - h;
-  q.x = clamp(nx, 0, Math.max(0, SHEET_W-w));
-  q.y = clamp(ny, 0, Math.max(0, st.len-h));
+  q.x = snapMM(p.x - drag.dx, w, 'x', drag.i);
+  q.y = snapMM(p.y - drag.dy, h, 'y', drag.i);
   draw(); updateSummary(); updateBar();
 });
 
 function endDrag(){ if(!drag) return; drag=null; cv.style.cursor='default'; updateSummary(); }
-cv.addEventListener('pointerup', endDrag);
-cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerup', function(e){
+  if(tap){
+    var moved = Math.abs(e.clientX-tap.x) > 8 || Math.abs(e.clientY-tap.y) > 8;
+    tap = null;
+    if(!moved) selectAt(ptMM(e));
+    return;
+  }
+  endDrag();
+});
+cv.addEventListener('pointercancel', function(){ tap = null; endDrag(); });
 
 document.addEventListener('keydown', function(e){
   if(st.sel===null) return;
@@ -1273,6 +1478,7 @@ document.addEventListener('keydown', function(e){
 function removePlacement(i){
   var p = st.pl[i];
   if(!p) return;
+  pushHist();
   var it = byId(p.iid);
   st.pl.splice(i,1);
   if(it) it.qty = st.pl.filter(function(q){ return q.iid===it.id; }).length;
@@ -1280,6 +1486,7 @@ function removePlacement(i){
   renderAll();
 }
 function removeItem(id){
+  pushHist();
   st.pl = st.pl.filter(function(p){ return p.iid!==id; });
   var it = byId(id);
   if(it && it.url) URL.revokeObjectURL(it.url);
@@ -1290,6 +1497,7 @@ function removeItem(id){
 function rotateItem(id){
   var it = byId(id);
   if(!it) return;
+  pushHist();
   st.pl.forEach(function(p){
     if(p.iid!==id) return;
     var cx = p.x + pw(p)/2, cy = p.y + ph(p)/2;
@@ -1303,6 +1511,7 @@ function setQty(id, n){
   var it = byId(id);
   if(!it) return;
   n = clamp(Math.round(n)||1, 1, 100);
+  pushHist();
   var have = st.pl.filter(function(p){ return p.iid===id; });
   if(n > have.length){
     for(var i=have.length;i<n;i++){
@@ -1322,6 +1531,7 @@ function applyPreset(w,h){
   if(st.sel===null || !st.pl[st.sel]){ toast('크기를 바꿀 도안을 먼저 골라 주세요'); return; }
   var it = byId(st.pl[st.sel].iid);
   if(!it) return;
+  pushHist();
   if(w==='orig'){
     var nw = it.pxW/300*25.4, nh = it.pxH/300*25.4;
     var maxW=500, maxH=900;
@@ -1478,11 +1688,21 @@ $('lens').addEventListener('click', function(e){
   renderLens(); draw(); updateSummary(); updateBar();
 });
 
-$('gap').addEventListener('change', function(){ st.gap = parseFloat(this.value)||0; });
+$('gap').addEventListener('change', function(){ setGap(parseFloat(this.value)||0); });
 $('lock').addEventListener('change', function(){ st.lock = this.checked; });
 
 $('btn-fill').addEventListener('click', autoFill);
-$('btn-nest').addEventListener('click', nest);
+$('btn-align').addEventListener('click', autoAlign);
+$('btn-undo').addEventListener('click', undo);
+$('btn-lock').addEventListener('click', function(){ setPlaceLock(!st.placeLock); });
+$('gap-minus').addEventListener('click', function(){ stepGap(-1); });
+$('gap-plus').addEventListener('click', function(){ stepGap(1); });
+$('grid-seg').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  var u = parseInt(b.getAttribute('data-grid'),10) || 0;
+  setGrid(st.grid === u ? 0 : u);
+});
 $('btn-clear').addEventListener('click', function(){
   if(!st.items.length) return;
   if(!confirm('올린 도안을 모두 지울까요?')) return;
@@ -1612,7 +1832,7 @@ btnOrder.addEventListener('click', function(){
         return;
       }
       window.PPPOrder.open(orderPayload(f ? [f] : []));
-      if(f) toast(f.name + ' 첨부 · ' + (f.blob.size/1048576).toFixed(1) + 'MB');
+      if(f) toast(f.name + ' 첨부, ' + (f.blob.size/1048576).toFixed(1) + 'MB');
     }).catch(function(){
       $('veil').classList.remove('on');
       btn.disabled = false;
@@ -1804,8 +2024,19 @@ function updateExportUI(){
     note.textContent += ' 폰에서는 긴 길이가 많은 장으로 나뉘니 데스크톱에서 받는 편이 좋습니다.';
   }
   if (btn){
-    btn.textContent = p.full ? '출력용 PNG 받기' : ('300dpi ' + p.n + '장으로 나눠 받기');
+    var narrow = (window.matchMedia && window.matchMedia('(max-width:600px)').matches);
+    btn.textContent = p.full
+      ? (narrow ? '300dpi PNG 받기' : '출력용 PNG 받기')
+      : ('300dpi 저장 (' + p.n + '장)');
   }
+}
+
+/* 폰 폭에서는 하단 버튼 글자를 줄여 잘리지 않게 합니다 */
+function fitBottomLabels(){
+  var narrow = (window.matchMedia && window.matchMedia('(max-width:600px)').matches);
+  var ob = $('btn-order');
+  if(ob) ob.textContent = narrow ? '주문서 작성' : '이 배치로 주문서 작성';
+  updateExportUI();
 }
 
 $('btn-dl').addEventListener('click', function(){
@@ -1948,15 +2179,19 @@ function onResize(){
 }
 window.addEventListener('resize', function(){
   clearTimeout(rt);
-  rt = setTimeout(function(){ lastW = 0; onResize(); draw(); }, 120);
+  rt = setTimeout(function(){ lastW = 0; onResize(); fitBottomLabels(); draw(); }, 120);
 });
 if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage.parentElement);
 
 /* ---------- 시작 ---------- */
 if(!PRICE){ toast('단가를 불러오지 못했습니다. 화면을 새로고침해 주세요'); }
 renderRail();
+syncGapUI();
+setPlaceLock(false, true);
+updateUndo();
 updateZoomLabel();
 draw();
+fitBottomLabels();
 if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ draw(); }); }
 })();
 </script>
