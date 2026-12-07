@@ -286,7 +286,7 @@
       li.className = n < stage ? "done" : (n === stage ? "on" : "");
     });
 
-    var items = String(d.items || "").split("/").map(clean).filter(Boolean);
+    var items = String(d.items || "").split(" / ").map(clean).filter(Boolean);
     var itemsEl = document.getElementById("tk-res-items");
     itemsEl.innerHTML = "";
     if (!items.length){
