@@ -264,6 +264,19 @@
     if (n === null || n === undefined || n === "") return "확인 후 안내";
     return Number(n).toLocaleString("ko-KR") + "원";
   }
+
+  /* 장부의 접수시각은 시트에 따라 "2026-12-07 12:29" 문자열이거나
+     "Mon Dec 07 2026 12:29:00 GMT+0900 (...)" 날짜 문자열로 옵니다. 둘 다 맞춥니다. */
+  var MON = { Jan:"01", Feb:"02", Mar:"03", Apr:"04", May:"05", Jun:"06", Jul:"07", Aug:"08", Sep:"09", Oct:"10", Nov:"11", Dec:"12" };
+  function whenText(v){
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return "";
+    var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (iso) return iso[1] + "." + iso[2] + "." + iso[3] + " " + iso[4] + ":" + iso[5];
+    var eng = s.match(/^\w{3} (\w{3}) (\d{1,2}) (\d{4}) (\d{2}):(\d{2})/);
+    if (eng) return eng[3] + "." + (MON[eng[1]] || "01") + "." + (eng[2].length < 2 ? "0" + eng[2] : eng[2]) + " " + eng[4] + ":" + eng[5];
+    return s;
+  }
   function clean(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
 
   function render(d){
@@ -274,7 +287,7 @@
     result.hidden = false;
 
     document.getElementById("tk-res-no").textContent = d.orderNo || "";
-    document.getElementById("tk-res-when").textContent = d.receivedAt ? d.receivedAt + " 접수" : "";
+    document.getElementById("tk-res-when").textContent = d.receivedAt ? whenText(d.receivedAt) + " 접수" : "";
 
     var badge = document.getElementById("tk-res-badge");
     var badgeTx = document.getElementById("tk-res-badge-tx");
