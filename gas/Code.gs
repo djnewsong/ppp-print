@@ -298,7 +298,7 @@ function readStatus(orderNo, token) {
     logLookup(no, 'ok');
     return {
       ok: true, found: true, verified: true, version: 6, orderNo: no,
-      receivedAt: String(row[0]),
+      receivedAt: fmtWhen(row[0]),
       items: String(row[4]),
       total: row[5] === '' || row[5] == null ? null : Number(row[5]),
       pay: String(row[6] || ''),
@@ -321,6 +321,16 @@ function lookupMiss(no) {
 
 function digits(v) {
   return String(v == null ? '' : v).replace(/\D/g, '');
+}
+
+/* 장부의 접수시각 셀은 시트가 날짜로 바꿔 두기도 합니다. 화면에 그대로 쓸 문자열로 맞춥니다. */
+function fmtWhen(v) {
+  try {
+    if (Object.prototype.toString.call(v) === '[object Date]') {
+      return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+    }
+  } catch (e) {}
+  return String(v == null ? '' : v);
 }
 
 /* 제작 상태 글을 4단계로 옮깁니다. 1 접수, 2 확인, 3 제작, 4 출고. */
