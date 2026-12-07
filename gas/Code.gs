@@ -1,6 +1,14 @@
 /**
- * PPP 주문 접수 웹앱 (Google Apps Script) v5 (2026-12-07 printpiecepeople@gmail.com 이관)
+ * PPP 주문 접수 웹앱 (Google Apps Script) v6 (2026-12-07 주문 조회 본인 확인 추가)
  * ------------------------------------------------------------
+ * v6에서 바뀐 것 (2026-12-07)
+ *   1) ?status=주문번호 가 아무나 읽히던 것을 막았습니다. 이제
+ *      ?status=주문번호&v=연락처뒤4자리(또는 이메일) 로 주문번호와
+ *      연락처가 맞을 때만 상태를 돌려줍니다. 응답에 verified:true 가 붙습니다.
+ *   2) 돌려주는 값에서 이름, 연락처, 주소를 뺐습니다. 품목, 금액, 결제,
+ *      입금확인, 제작상태, 운송장만 나갑니다.
+ *   3) 조회 시도는 장부의 '조회' 시트에 시각, 주문번호, 결과만 남깁니다.
+ *
  * v3(2026-11-30)에서 바뀐 것
  *   1) 주문이 들어오면 구글 캘린더에 [PPP 주문] 일정을 만듭니다.
  *      (지금은 드라이브를 직접 열어야 주문을 알 수 있는 상태를 없앱니다.)
@@ -52,17 +60,17 @@ function doGet(e) {
     return reply(p, h);
   }
   if (p.status) {
-    var s = readStatus(String(p.status));
+    var s = readStatus(String(p.status), String(p.v || p.phone || p.email || p.token || ''));
     return reply(p, s);
   }
   if (p.callback) {
     var obj = p.check
       ? checkOrder(String(p.check))
-      : { ok: true, service: 'PPP order', version: 5, time: new Date().toISOString() };
+      : { ok: true, service: 'PPP order', version: 6, time: new Date().toISOString() };
     return reply(p, obj);
   }
   if (p.check) return json(checkOrder(String(p.check)));
-  return json({ ok: true, service: 'PPP order', version: 5, time: new Date().toISOString() });
+  return json({ ok: true, service: 'PPP order', version: 6, time: new Date().toISOString() });
 }
 
 /* JSONP와 일반 JSON을 같은 함수로 돌려줍니다. */
@@ -136,7 +144,7 @@ function doPost(e) {
       calendar: cal,
       ledger: ledger,
       telegram: tg,
-      version: 5
+      version: 6
     });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -259,27 +267,89 @@ function appendLedger(data, folder) {
   }
 }
 
-function readStatus(orderNo) {
+/* 주문 조회: 주문번호 + 연락처 뒤 4자리(또는 이메일)가 맞을 때만 상태를 돌려줍니다.
+   이름, 연락처, 주소는 돌려주지 않습니다. 주문이 없을 때와 연락처가 틀렸을 때의
+   응답을 같게 해서 주문번호가 존재하는지도 알 수 없게 했습니다. */
+function readStatus(orderNo, token) {
+  var no = String(orderNo || '').toUpperCase().replace(/\s/g, '');
   try {
+    var tk = String(token || '').trim();
+    if (!no || !tk) return { ok: true, found: false, reason: 'need_input', version: 6 };
+
     var sh = ledgerSheet();
     var last = sh.getLastRow();
-    if (last < 2) return { ok: true, found: false, orderNo: orderNo };
+    if (last < 2) return lookupMiss(no);
     var values = sh.getRange(2, 1, last - 1, LEDGER_HEAD.length).getValues();
+
+    var row = null;
     for (var i = values.length - 1; i >= 0; i--) {
-      if (String(values[i][1]) === orderNo) {
-        var v = values[i];
-        return {
-          ok: true, found: true, orderNo: orderNo,
-          receivedAt: String(v[0]), items: String(v[4]), total: v[5],
-          pay: String(v[6]), paid: String(v[8]), status: String(v[9]),
-          tracking: String(v[10])
-        };
-      }
+      if (String(values[i][1] || '').trim().toUpperCase() === no) { row = values[i]; break; }
     }
-    return { ok: true, found: false, orderNo: orderNo };
+    if (!row) return lookupMiss(no);
+
+    var phone = digits(row[3]);
+    var tkDigits = digits(tk);
+    var mail = (String(row[7] || '').match(/[^\s@]+@[^\s@]+\.[^\s@]+/) || [''])[0].toLowerCase();
+
+    var byPhone = phone.length >= 4 && tkDigits.length >= 4 && phone.slice(-4) === tkDigits.slice(-4);
+    var byMail = !!mail && tk.toLowerCase() === mail;
+    if (!byPhone && !byMail) return lookupMiss(no);
+
+    logLookup(no, 'ok');
+    return {
+      ok: true, found: true, verified: true, version: 6, orderNo: no,
+      receivedAt: String(row[0]),
+      items: String(row[4]),
+      total: row[5] === '' || row[5] == null ? null : Number(row[5]),
+      pay: String(row[6] || ''),
+      paid: String(row[8] || ''),
+      status: String(row[9] || ''),
+      tracking: String(row[10] || ''),
+      stage: stageOf(row[9]),
+      cancelled: /취소|환불/.test(String(row[9] || ''))
+    };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
+}
+
+/* 주문이 없거나 연락처가 틀렸을 때 같은 응답. */
+function lookupMiss(no) {
+  logLookup(no, 'miss');
+  return { ok: true, found: false, reason: 'no_match', version: 6 };
+}
+
+function digits(v) {
+  return String(v == null ? '' : v).replace(/\D/g, '');
+}
+
+/* 제작 상태 글을 4단계로 옮깁니다. 1 접수, 2 확인, 3 제작, 4 출고. */
+function stageOf(statusText) {
+  var s = String(statusText || '');
+  if (/출고|배송|발송|완료|수령/.test(s)) return 4;
+  if (/취소|환불/.test(s)) return 0;
+  if (/제작|작업|출력|프레스|인쇄|검수|봉제/.test(s)) return 3;
+  if (/확인|입금/.test(s)) return 2;
+  return 1;
+}
+
+/* 조회 시도 기록. 주문번호와 성공 여부만 남기고 연락처는 남기지 않습니다. */
+function logLookup(no, result) {
+  try {
+    var sh = ledgerSheet();
+    var ss = sh.getParent();
+    var ls = ss.getSheetByName('조회');
+    if (!ls) {
+      ls = ss.insertSheet('조회');
+      ls.appendRow(['시각', '주문번호', '결과']);
+      ls.setFrozenRows(1);
+    }
+    ls.appendRow([
+      Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
+      String(no || '').slice(0, 30),
+      String(result || '')
+    ]);
+  } catch (e) {}
 }
 
 /* ---------- 텔레그램 알림 ---------- */
@@ -341,7 +411,7 @@ function hitSheet() {
 
 /* ---------- 자체 점검 (주문 폴더를 만들지 않음) ---------- */
 function selftest() {
-  var out = { ok: true, version: 5 };
+  var out = { ok: true, version: 6 };
   try {
     var cal = CalendarApp.getDefaultCalendar();
     var now = new Date();

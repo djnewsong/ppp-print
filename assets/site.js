@@ -8,7 +8,7 @@
   /* ---------------- 카테고리 라우팅 ---------------- */
   var VIEWS = ["home","film","press","special","quote"];
   var TITLES = {
-    home:"PPP | 60cm 풀폭 DTF 필름, 프레스 임가공, 완성티",
+    home:"PPP | 내 옷 프레스 임가공 5장부터, 완성티 10장부터",
     film:"DTF 필름 | PPP",
     press:"프레스 임가공·완성티 | PPP",
     special:"180cm 승화·스페셜 | PPP",

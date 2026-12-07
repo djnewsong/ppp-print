@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주문 조회 | PPP</title>
+<meta name="description" content="PPP 주문번호와 연락처 뒤 4자리로 접수, 확인, 제작, 출고 단계를 확인하세요. 운송장 번호도 같은 화면에서 볼 수 있습니다.">
+<meta name="theme-color" content="#08080A">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://djnewsong.github.io/ppp-print/track.html">
+<link rel="icon" href="assets/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* 주문 조회 화면 전용 */
+  .tk-wrap{padding-block:clamp(40px,5vw,76px) clamp(56px,7vw,110px)}
+  .tk-head{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(24px,4vw,64px);align-items:end}
+  .tk-head .h1{margin-top:18px}
+  .tk-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(22px,3vw,44px);margin-top:clamp(30px,3.4vw,48px);align-items:start}
+  .tk-form{background:var(--panel);border:1px solid var(--line);padding:clamp(22px,2.6vw,34px)}
+  .tk-form h2{font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .tk-form p.tk-desc{margin-top:8px;font-size:12.5px;line-height:1.7;color:var(--ink-38)}
+  .fld{margin-top:20px}
+  .fld label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-55);margin-bottom:8px}
+  .fld input{
+    width:100%;height:48px;padding:0 14px;background:#0A0A0C;color:var(--ink);
+    border:1px solid var(--line-2);border-radius:var(--r);font:inherit;font-size:15px;
+    letter-spacing:.01em;transition:border-color .18s,background .18s;
+  }
+  .fld input::placeholder{color:rgba(245,245,240,.26)}
+  .fld input:focus{outline:0;border-color:var(--gold);background:#0C0C0F}
+  .fld .hint{margin-top:7px;font-size:11.5px;color:var(--ink-38)}
+  .tk-form .btn{width:100%;margin-top:22px}
+  .tk-msg{margin-top:14px;font-size:12.5px;line-height:1.65;color:var(--ink-55);min-height:20px}
+  .tk-msg.err{color:#F2A0A9}
+  .tk-msg.ok{color:var(--ok)}
+  .tk-priv{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.7;color:var(--ink-38)}
+  .tk-out{background:var(--panel);border:1px solid var(--line);padding:clamp(22px,2.6vw,34px);min-height:220px}
+  .tk-empty{font-size:12.5px;line-height:1.8;color:var(--ink-38)}
+  .tk-empty b{display:block;font-size:13.5px;color:var(--ink-55);margin-bottom:8px;font-weight:600}
+  .tk-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .tk-top .no{font-family:"Space Grotesk",Pretendard,sans-serif;font-size:clamp(20px,2.2vw,26px);font-weight:700;letter-spacing:.01em}
+  .tk-top .when{font-size:11.5px;color:var(--ink-38)}
+  .tk-badge{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border:1px solid var(--line-2);border-radius:999px;font-size:11.5px;font-weight:600;color:var(--ink-70)}
+  .tk-badge i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:block}
+  .tk-badge.warn i{background:var(--gold)}
+  .tk-badge.stop i{background:var(--red)}
+  .tk-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px}
+  .tk-steps li{padding-top:12px;border-top:2px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--ink-38)}
+  .tk-steps li b{display:block;font-size:12px;font-weight:600;color:var(--ink-38);margin-bottom:3px}
+  .tk-steps li.on{border-top-color:var(--gold);color:var(--ink-55)}
+  .tk-steps li.on b{color:var(--ink)}
+  .tk-steps li.done{border-top-color:rgba(224,163,42,.45)}
+  .tk-rows{margin-top:22px;border-top:1px solid var(--line)}
+  .tk-rows div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.6}
+  .tk-rows dt{color:var(--ink-38);font-size:12px}
+  .tk-rows dd{margin:0;color:var(--ink-85);word-break:break-word}
+  .tk-rows dd b{font-weight:600}
+  .tk-rows dd .sub{display:block;margin-top:2px;font-size:11.5px;color:var(--ink-38)}
+  .tk-note{margin-top:20px;font-size:11.5px;line-height:1.75;color:var(--ink-38)}
+  .tk-help{margin-top:clamp(30px,3.4vw,46px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .tk-help p{font-size:12.5px;color:var(--ink-38)}
+  .tk-help .btn{height:44px;font-size:12.5px}
+  @media (max-width:1020px){
+    .tk-head{grid-template-columns:1fr;align-items:start}
+    .tk-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .tk-steps{grid-template-columns:1fr 1fr;gap:10px}
+    .tk-rows div{grid-template-columns:82px minmax(0,1fr);gap:10px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hd" id="hd">
+  <div class="shell hd-in">
+    <a class="brand" href="index.html" aria-label="PPP 홈">
+      <img src="assets/logo-band.png" alt="" width="34" height="13" aria-hidden="true">
+      <span class="brand-tx"><b>PPP</b><i>Print Piece People</i></span>
+    </a>
+    <nav class="nav" aria-label="카테고리">
+      <a href="index.html">홈</a>
+      <a href="index.html#film">DTF 필름</a>
+      <a href="index.html#press">임가공·완성티</a>
+      <a href="index.html#special">승화·스페셜</a>
+      <a href="index.html#quote">견적·FAQ</a>
+      <a href="track.html" aria-current="page">주문 조회</a>
+    </nav>
+    <div class="hd-act">
+      <a class="btn btn-line btn-sm" href="builder.html">갱시트 빌더</a>
+      <a class="btn btn-cream btn-sm" href="https://pf.kakao.com/_HxhwvX/chat" target="_blank" rel="noopener">상담·주문</a>
+      <button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer">
+  <nav aria-label="모바일 카테고리">
+    <a href="index.html"><span>홈</span><span class="n">01</span></a>
+    <a href="index.html#film"><span>DTF 필름</span><span class="n">02</span></a>
+    <a href="index.html#press"><span>임가공·완성티</span><span class="n">03</span></a>
+    <a href="index.html#special"><span>승화·스페셜</span><span class="n">04</span></a>
+    <a href="index.html#quote"><span>견적·FAQ</span><span class="n">05</span></a>
+    <a href="track.html"><span>주문 조회</span><span class="n">06</span></a>
+    <a href="builder.html"><span>갱시트 빌더</span><span class="n">↗</span></a>
+  </nav>
+  <div class="d-act">
+    <a class="btn btn-kakao" href="https://pf.kakao.com/_HxhwvX/chat" target="_blank" rel="noopener">카카오톡으로 상담</a>
+    <a class="btn btn-line" href="tel:01040319191">010-4031-9191</a>
+  </div>
+</div>
+
+<main id="top">
+  <section class="shell tk-wrap" aria-label="주문 조회">
+    <div class="tk-head">
+      <div>
+        <span class="eyebrow"><i></i><span class="en">Order status</span><span class="ko">주문 조회</span></span>
+        <h1 class="h1">주문 어디쯤인지<br>여기서 확인하세요.</h1>
+      </div>
+      <p class="lead">주문번호와 연락처 뒤 4자리를 넣으면 접수, 확인, 제작, 출고 단계가 나옵니다. 주문번호는 접수 완료 화면과 확인 메일에 있습니다.</p>
+    </div>
+
+    <div class="tk-grid">
+      <form class="tk-form" id="tk-form" novalidate>
+        <h2>주문 확인</h2>
+        <p class="tk-desc">주문서에 적은 정보와 같아야 열립니다. 개인정보는 보이지 않고 진행 상태만 나옵니다.</p>
+
+        <div class="fld">
+          <label for="tk-no">주문번호</label>
+          <input id="tk-no" name="orderNo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PPP-261207-1234" inputmode="text">
+          <p class="hint">영문과 숫자, 하이픈 포함 그대로 넣어 주세요.</p>
+        </div>
+
+        <div class="fld">
+          <label for="tk-v">연락처 뒤 4자리 또는 이메일</label>
+          <input id="tk-v" name="token" type="text" autocomplete="off" spellcheck="false" placeholder="예: 9191" inputmode="text">
+          <p class="hint">세금계산서를 신청했다면 주문서에 적은 이메일도 됩니다.</p>
+        </div>
+
+        <button class="btn btn-cream btn-lg" id="tk-submit" type="submit">조회하기</button>
+        <p class="tk-msg" id="tk-msg" role="status" aria-live="polite"></p>
+        <p class="tk-priv">주문번호와 연락처가 맞을 때만 상태, 품목, 금액, 송장을 보여 줍니다. 이름과 연락처, 주소는 조회 화면에 표시하지 않습니다.</p>
+      </form>
+
+      <div class="tk-out" aria-live="polite">
+        <div class="tk-empty" id="tk-empty">
+          <b>아직 조회한 주문이 없습니다.</b>
+          왼쪽에 주문번호와 연락처 뒤 4자리를 넣고 조회하기를 눌러 주세요. 조회 결과는 이 화면에만 표시되고 저장되지 않습니다.
+        </div>
+
+        <article id="tk-result" hidden>
+          <div class="tk-top">
+            <div>
+              <span class="no" id="tk-res-no">PPP-000000-0000</span>
+              <p class="when" id="tk-res-when"></p>
+            </div>
+            <span class="tk-badge" id="tk-res-badge"><i></i><span id="tk-res-badge-tx">접수</span></span>
+          </div>
+
+          <ol class="tk-steps" id="tk-steps">
+            <li data-step="1"><b>접수</b>주문서가 접수되었습니다</li>
+            <li data-step="2"><b>확인</b>금액과 입금을 확인합니다</li>
+            <li data-step="3"><b>제작</b>출력과 프레스, 검수</li>
+            <li data-step="4"><b>출고</b>택배로 발송합니다</li>
+          </ol>
+
+          <div class="tk-rows">
+            <div><dt>품목</dt><dd id="tk-res-items"></dd></div>
+            <div><dt>금액</dt><dd id="tk-res-total"></dd></div>
+            <div><dt>결제</dt><dd id="tk-res-pay"></dd></div>
+            <div><dt>입금 확인</dt><dd id="tk-res-paid"></dd></div>
+            <div><dt>제작 상태</dt><dd id="tk-res-status"></dd></div>
+            <div><dt>운송장</dt><dd id="tk-res-tracking"></dd></div>
+          </div>
+
+          <p class="tk-note">표시되는 단계는 주문 장부에 적힌 상태를 그대로 옮긴 것입니다. 며칠째 그대로면 카카오톡으로 물어보세요. 입금 확인과 출고는 평일 09:00~18:00에 처리합니다.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="tk-help">
+      <p>주문번호를 잊었거나 조회가 안 되면</p>
+      <a class="btn btn-kakao" href="https://pf.kakao.com/_HxhwvX/chat" target="_blank" rel="noopener">카카오톡 1:1 상담</a>
+      <a class="btn btn-line" href="tel:01040319191">010-4031-9191</a>
+    </div>
+  </section>
+</main>
+
+<footer class="ft">
+  <div class="shell">
+    <div class="ft-in">
+      <div class="ft-brand">
+        <img src="assets/logo.png" alt="PPP 로고" width="96" height="96" loading="lazy">
+        <b>PRINT PIECE PEOPLE</b>
+        <p>DTF 필름 출력, 프레스 임가공, 완성티, 180cm 승화와 스페셜 라인. 출력은 공장에서, 상담은 전담 창구에서.</p>
+      </div>
+      <div>
+        <h4>바로 가기</h4>
+        <ul>
+          <li><a href="index.html#press">임가공·완성티</a></li>
+          <li><a href="index.html#film">DTF 필름</a></li>
+          <li><a href="index.html#quote">견적·FAQ</a></li>
+          <li><a href="builder.html">갱시트 빌더</a></li>
+          <li><a href="track.html">주문 조회</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>연락</h4>
+        <ul>
+          <li><a href="tel:01040319191">010-4031-9191</a></li>
+          <li><a href="https://pf.kakao.com/_HxhwvX/chat" target="_blank" rel="noopener">카카오톡 1:1 상담</a></li>
+          <li><a href="https://naver.me/FORU0hO2" target="_blank" rel="noopener">주문, 견적서</a></li>
+          <li><a href="mailto:procyon2@naver.com">procyon2@naver.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>출고 안내</h4>
+        <ul>
+          <li><span style="font-size:12.5px;color:var(--ink-55)">옷 보내실 주소는 상담에서 안내합니다</span></li>
+          <li><span style="font-size:12.5px;color:var(--ink-55)">평일 09:00 ~ 18:00</span></li>
+          <li><span style="font-size:12.5px;color:var(--ink-55)">오후 2시 전 결제 당일 출고</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-biz">
+      <span><b>상호</b> 주식회사 동방인터내셔날</span>
+      <span><b>대표</b> 송호운</span>
+      <span><b>사업자등록번호</b> 140-88-02774</span>
+      <span><b>주소</b> 대구광역시 북구 침산로 238, 지하 101호</span>
+      <span><b>문의</b> <a href="tel:01040319191">010-4031-9191</a></span>
+      <span><a href="privacy.html">개인정보 처리방침</a></span>
+    </div>
+    <div class="ft-btm">
+      <span>PPP 프린트 상담 및 주문 접수 전용 | 문의 010-4031-9191 | 카카오톡 채널 PPP</span>
+      <span>© 2026 PPP. 모든 금액은 부가세 포함입니다.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var ENDPOINT = String((window.PPP_CONFIG || {}).GAS_ENDPOINT || "").trim();
+  var form = document.getElementById("tk-form");
+  var noEl = document.getElementById("tk-no");
+  var vEl = document.getElementById("tk-v");
+  var msg = document.getElementById("tk-msg");
+  var btn = document.getElementById("tk-submit");
+  var empty = document.getElementById("tk-empty");
+  var result = document.getElementById("tk-result");
+  var STAGE_NAME = { 1: "접수", 2: "확인", 3: "제작", 4: "출고" };
+
+  function setMsg(text, kind){
+    msg.textContent = text || "";
+    msg.className = "tk-msg" + (kind ? " " + kind : "");
+  }
+  function won(n){
+    if (n === null || n === undefined || n === "") return "확인 후 안내";
+    return Number(n).toLocaleString("ko-KR") + "원";
+  }
+  function clean(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+
+  function render(d){
+    var stage = Number(d.stage || 1);
+    if (d.cancelled) stage = 0;
+
+    empty.hidden = true;
+    result.hidden = false;
+
+    document.getElementById("tk-res-no").textContent = d.orderNo || "";
+    document.getElementById("tk-res-when").textContent = d.receivedAt ? d.receivedAt + " 접수" : "";
+
+    var badge = document.getElementById("tk-res-badge");
+    var badgeTx = document.getElementById("tk-res-badge-tx");
+    badge.className = "tk-badge" + (stage === 0 ? " stop" : (stage === 1 ? " warn" : ""));
+    badgeTx.textContent = stage === 0 ? "취소, 환불" : (STAGE_NAME[stage] || "접수");
+
+    Array.prototype.forEach.call(document.querySelectorAll("#tk-steps li"), function(li){
+      var n = Number(li.getAttribute("data-step"));
+      li.className = n < stage ? "done" : (n === stage ? "on" : "");
+    });
+
+    var items = String(d.items || "").split("/").map(clean).filter(Boolean);
+    var itemsEl = document.getElementById("tk-res-items");
+    itemsEl.innerHTML = "";
+    if (!items.length){
+      itemsEl.textContent = "주문서에 상품이 적혀 있지 않습니다";
+    } else {
+      items.forEach(function(t){
+        var line = document.createElement("span");
+        line.className = "sub";
+        line.textContent = t;
+        itemsEl.appendChild(line);
+      });
+      var first = itemsEl.querySelector(".sub");
+      if (first) first.style.marginTop = "0";
+    }
+
+    document.getElementById("tk-res-total").textContent = won(d.total);
+    document.getElementById("tk-res-pay").textContent = clean(d.pay) || "확인 후 안내";
+    document.getElementById("tk-res-paid").textContent = clean(d.paid) || "미확인";
+    document.getElementById("tk-res-status").textContent = clean(d.status) || "접수";
+    document.getElementById("tk-res-tracking").textContent = clean(d.tracking) || "아직 등록되지 않았습니다";
+  }
+
+  function lookup(){
+    var no = clean(noEl.value).toUpperCase();
+    var v = clean(vEl.value);
+
+    if (!no || !v){
+      setMsg("주문번호와 연락처 뒤 4자리를 모두 넣어 주세요.", "err");
+      (!no ? noEl : vEl).focus();
+      return;
+    }
+    if (!ENDPOINT){
+      setMsg("조회 연결이 준비되지 않았습니다. 카카오톡으로 주문번호를 알려 주세요.", "err");
+      return;
+    }
+
+    setMsg("조회하는 중입니다.");
+    btn.disabled = true;
+
+    var url = ENDPOINT + (ENDPOINT.indexOf("?") > -1 ? "&" : "?") +
+      "status=" + encodeURIComponent(no) +
+      "&v=" + encodeURIComponent(v) +
+      "&_=" + Date.now();
+
+    fetch(url, { method: "GET", cache: "no-store", redirect: "follow" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        btn.disabled = false;
+        if (!d || d.ok !== true){
+          setMsg("조회가 잠시 안 됩니다. 잠시 뒤 다시 시도하거나 카카오톡으로 문의해 주세요.", "err");
+          return;
+        }
+        if (d.verified !== true){
+          setMsg("주문 조회를 준비하고 있습니다. 카카오톡으로 주문번호를 보내 주시면 바로 확인해 드립니다.", "err");
+          return;
+        }
+        if (d.found !== true){
+          empty.hidden = false;
+          result.hidden = true;
+          setMsg("주문번호와 연락처가 맞는 주문을 찾지 못했습니다. 주문번호와 뒤 4자리를 다시 확인해 주세요.", "err");
+          return;
+        }
+        setMsg("조회되었습니다.", "ok");
+        render(d);
+      })
+      .catch(function(){
+        btn.disabled = false;
+        setMsg("연결이 끊겼습니다. 잠시 뒤 다시 시도해 주세요.", "err");
+      });
+  }
+
+  if (form) form.addEventListener("submit", function(e){ e.preventDefault(); lookup(); });
+
+  /* 헤더, 모바일 메뉴 */
+  var hd = document.getElementById("hd");
+  var burger = document.getElementById("burger");
+  var drawer = document.getElementById("drawer");
+  function closeDrawer(){
+    if (!drawer || !burger) return;
+    drawer.classList.remove("on");
+    burger.setAttribute("aria-expanded", "false");
+  }
+  if (burger) burger.addEventListener("click", function(){
+    var on = !drawer.classList.contains("on");
+    drawer.classList.toggle("on", on);
+    burger.setAttribute("aria-expanded", on ? "true" : "false");
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
+  if (hd) window.addEventListener("scroll", function(){
+    hd.classList.toggle("solid", window.scrollY > 12);
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
