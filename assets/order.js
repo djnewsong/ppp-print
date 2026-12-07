@@ -908,6 +908,7 @@
       '<p>' + body + '</p>' +
       '<textarea readonly>' + esc(text) + '</textarea>' +
       '<div class="acts">' +
+        (mode === "sent" ? '<a href="track.html">주문 조회에서 상태 보기</a>' : '') +
         '<a class="kakao" href="' + KAKAO + '" target="_blank" rel="noopener">카카오톡으로 보내기</a>' +
         '<a href="' + mailtoLink(no, text) + '">메일로 보내기</a>' +
         '<button type="button" id="ppCopyAgain">주문서 다시 복사</button>' +
