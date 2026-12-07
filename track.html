@@ -352,14 +352,19 @@
           setMsg("조회가 잠시 안 됩니다. 잠시 뒤 다시 시도하거나 카카오톡으로 문의해 주세요.", "err");
           return;
         }
-        if (d.verified !== true){
+        /* 본인 확인 기능이 붙은 v6 이상인지. v5 이하면 어떤 정보도 열지 않습니다. */
+        var v6 = Number(d.version) >= 6 || d.reason === "no_match" || d.reason === "need_input" || d.verified === true;
+        if (!v6){
+          empty.hidden = false;
+          result.hidden = true;
           setMsg("주문 조회를 준비하고 있습니다. 카카오톡으로 주문번호를 보내 주시면 바로 확인해 드립니다.", "err");
           return;
         }
-        if (d.found !== true){
+        if (d.verified !== true || d.found !== true){
           empty.hidden = false;
           result.hidden = true;
-          setMsg("주문번호와 연락처가 맞는 주문을 찾지 못했습니다. 주문번호와 뒤 4자리를 다시 확인해 주세요.", "err");
+          if (d.reason === "need_input") setMsg("주문번호와 연락처 뒤 4자리를 모두 넣어 주세요.", "err");
+          else setMsg("주문번호와 연락처가 맞는 주문을 찾지 못했습니다. 주문번호와 뒤 4자리를 다시 확인해 주세요.", "err");
           return;
         }
         setMsg("조회되었습니다.", "ok");
