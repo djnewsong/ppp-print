@@ -16,8 +16,15 @@
   var int = function(v){ var n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
   var $ = function(id){ return document.getElementById(id); };
 
-  /* 완성티 실측표. 사장님 확인 값이 들어오면 여기만 채우면 표가 그려집니다. */
-  var TEE_SIZE = null; /* 예: {blank:"보다티 20수", cols:["가슴 단면","총장"], rows:[["S",46,66],...]} */
+  /* 완성티 실측표. 사장님 확인 값이 들어오면 여기만 채우면 표가 그려집니다.
+     지금 값은 국내 무지티 카탈로그의 표준 참고값(20수 코마사 / 헤비웨이트)이고,
+     실제 사입 원단 실측표는 주문 전 카카오톡으로 안내합니다. */
+  var TEE_SIZE = {
+    blank: "국내 무지티 카탈로그 표준(20수 코마사)",
+    cols: ["가슴 단면", "총장", "어깨너비", "소매"],
+    rows: [["S", 47, 65, 40, 19], ["M", 50, 68, 43, 20], ["L", 53, 71, 46, 21], ["XL", 56, 74, 49, 22], ["2XL", 59, 77, 52, 23]],
+    note: "표준 참고값입니다. 측정 위치와 원단에 따라 1~3cm 차이가 날 수 있어, 주문 전 실제 사입 원단의 실측표를 카카오톡으로 보내 드립니다."
+  };
 
   var KAKAO = "https://pf.kakao.com/_HxhwvX/chat";
   var FORM  = "https://naver.me/FORU0hO2";
@@ -104,9 +111,9 @@
       en: "Sublimation",
       title: "180cm 승화전사",
       desc: "폴리와 코팅 원단에 사진처럼 얹히는 승화전사입니다. 최대 180cm 광폭으로 전판과 원단 롤, 유니폼까지 처리합니다.",
-      img: "assets/scene-special.jpg",
-      imgAlt: "빛의 각도에 따라 색이 바뀌는 렌티큘러 프린트 원단",
-      cap: "폴리와 코팅 원단 전판. 원단과 도안을 재고 견적합니다",
+      img: "assets/real/gangsheet-film.jpg",
+      imgAlt: "60cm 풀폭 DTF 필름에 같은 도안이 반복 출력된 모습",
+      cap: "출력 실사. 승화전사는 원단과 도안 면적을 실측한 뒤 견적합니다",
       from: null,
       fromSub: "원단과 도안 면적에 따라",
       minNote: "실측 견적"
@@ -207,7 +214,7 @@
       lineItems: lines,
       total: t.total,
       meta: ["부가세 포함", "배송비 포함"],
-      note: "오후 2시 전에 결제가 끝나면 당일 출고합니다. 도안이 여러 개면 1m 한 장에 모아 주세요.",
+      note: "파일과 결제가 확정된 시간을 기준으로 당일·익일 출고합니다. 도안이 여러 개면 1m 한 장에 모아 주세요.",
       headRight: "VAT 포함"
     });
   }
@@ -271,7 +278,7 @@
       ? '<table class="sz-table"><thead><tr><th>사이즈</th>' +
         TEE_SIZE.cols.map(function(c){ return "<th>" + c + " (cm)</th>"; }).join("") + '</tr></thead><tbody>' +
         TEE_SIZE.rows.map(function(r){ return "<tr><td>" + r[0] + "</td>" + r.slice(1).map(function(v){ return "<td>" + v + "</td>"; }).join("") + "</tr>"; }).join("") +
-        '</tbody></table><p class="small">' + (TEE_SIZE.blank || "") + ' 기준 실측입니다. 측정 방법에 따라 1~2cm 차이가 날 수 있습니다.</p>'
+        '</tbody></table><p class="small">' + (TEE_SIZE.note || ((TEE_SIZE.blank || "") + ' 기준 실측입니다. 측정 방법에 따라 1~2cm 차이가 날 수 있습니다.')) + '</p>'
       : '<p class="small">실측 치수는 주문 전 카카오톡으로 사이즈표를 보내 드립니다. 단체복은 사이즈 배분과 이름 인쇄까지 함께 잡아 드립니다.</p>';
 
     $("sheetOpts").innerHTML =
@@ -284,7 +291,7 @@
         '<div class="chips">' + chip("뒤판 추가", "+3,000원/장", state.tee.back, 'data-tback="1"') + '</div>' +
       '</div>' +
       '<div class="opt">' +
-        '<div class="opt-h"><b>실측 사이즈표</b><em>' + (TEE_SIZE ? '단위 cm' : '주문 전 안내') + '</em></div>' +
+        '<div class="opt-h"><b>실측 사이즈표</b><em>' + (TEE_SIZE ? '표준 참고, 단위 cm' : '주문 전 안내') + '</em></div>' +
         chart +
       '</div>' +
       '<div class="spec">' +
@@ -405,7 +412,7 @@
           '<div><dt>최소</dt><dd>1m (1m 안에 도안 여러 개 가능)</dd></div>' +
           '<div><dt>마감</dt><dd>핫멜트 파우더 열처리, 장마다 검수</dd></div>' +
           '<div><dt>포장</dt><dd>커팅 없이 롤 그대로 지관통 출고</dd></div>' +
-          '<div><dt>출고</dt><dd>오후 2시 전 결제 시 당일</dd></div>' +
+          '<div><dt>출고</dt><dd>파일 확정 시간 기준 당일·익일</dd></div>' +
           '<div><dt>배송비</dt><dd>5,000원 별도</dd></div>' +
         '</dl>' +
       '</div>';
