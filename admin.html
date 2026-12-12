@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPP 주문 확인</title>
+<style>body{margin:0;background:#f4f4f1;color:#111;font-family:system-ui,-apple-system,sans-serif}.wrap{max-width:760px;margin:auto;padding:20px 16px 60px}h1{font-size:34px;margin:8px 0}.sub{color:#555;font-size:17px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#fff;border-radius:16px;padding:16px;text-align:center}.stat b{display:block;font-size:32px}.order{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}.order h2{margin:0 0 6px;font-size:24px}.meta{font-size:18px;line-height:1.6}.badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#eee;font-weight:700}.paid{background:#dff5e1}.unpaid{background:#ffe1e1}.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}button{font-size:20px;font-weight:800;padding:16px 8px;border-radius:14px;border:2px solid #111;background:#fff;cursor:pointer}button.active{background:#111;color:#fff}input{width:100%;box-sizing:border-box;font-size:20px;padding:14px;border:2px solid #bbb;border-radius:12px;margin-top:12px}.note{background:#fff8d6;border:1px solid #e6cf6b;padding:14px;border-radius:14px;font-size:16px}</style></head>
+<body><div class="wrap">
+<h1>오늘 주문</h1><p class="sub">아버지 확인용 화면 · 예시 데이터입니다</p>
+<div class="stats"><div class="stat"><b id="total">0</b>오늘 주문</div><div class="stat"><b id="making">0</b>생산 중</div><div class="stat"><b id="shipped">0</b>출고</div></div>
+<p class="note">실제 연동 자리: 구글 시트 / Apps Script(GAS) 주소가 정해지면 이 목록이 실제 주문으로 바뀝니다. 지금은 눌러보는 예시입니다.</p>
+<div id="list"></div>
+</div>
+<script>
+// 실제 연동 시 여기에 GAS 웹앱 주소를 넣습니다. 비어 있으면 예시 데이터로 동작합니다.
+const GAS_ENDPOINT = "";
+const sampleOrders = [
+ {no:"예시-001", item:"DTF 필름 10m", name:"예시 고객 A", amount:"80,000원", paid:true, status:"접수", tracking:""},
+ {no:"예시-002", item:"프레스 임가공 20장", name:"예시 고객 B", amount:"상담 확정", paid:false, status:"생산 중", tracking:""},
+ {no:"예시-003", item:"단체티 30장 (주문 후 사입)", name:"예시 고객 C", amount:"계약금 확인", paid:true, status:"접수", tracking:""}
+];
+let orders = sampleOrders;
+function render(){
+ document.getElementById('total').textContent = orders.length;
+ document.getElementById('making').textContent = orders.filter(o=>o.status==='생산 중').length;
+ document.getElementById('shipped').textContent = orders.filter(o=>o.status==='출고').length;
+ document.getElementById('list').innerHTML = orders.map((o,i)=>`
+  <article class="order"><h2>${o.item}</h2>
+  <div class="meta">주문번호 ${o.no}<br>${o.name} · ${o.amount}<br>
+  <span class="badge ${o.paid?'paid':'unpaid'}">${o.paid?'입금 확인':'입금 전'}</span>
+  <span class="badge">${o.status}</span></div>
+  <div class="btns">${['접수','생산 중','출고'].map(s=>`<button class="${o.status===s?'active':''}" onclick="setStatus(${i},'${s}')">${s}</button>`).join('')}</div>
+  ${o.status==='출고'?`<input placeholder="송장번호 입력" value="${o.tracking}" oninput="orders[${i}].tracking=this.value">`:''}
+  </article>`).join('');
+}
+function setStatus(i,s){orders[i].status=s;render();}
+render();
+</script></body></html>
