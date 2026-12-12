@@ -1,0 +1,4 @@
+# 임시 작업 산출물은 배포에 올리지 않습니다
+_work/
+preview-*.png
+render_preview_v2.py
