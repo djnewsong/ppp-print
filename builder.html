@@ -336,7 +336,7 @@ h1 em{font-style:normal;color:var(--blue)}
 .stage-wrap::-webkit-scrollbar{width:8px;height:8px}
 .stage-wrap::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
 .cvbox{position:relative;width:max-content;margin:0 auto;padding:0}
-#cv{display:block;touch-action:none;cursor:default}
+#cv{display:block;touch-action:none;cursor:default;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv.touchpan{touch-action:pan-y}
 .stage-foot{display:flex;gap:16px;flex-wrap:wrap;padding:8px 2px 0;font-size:10px;color:var(--ink-50);line-height:1.55;letter-spacing:.01em}
 .stage-foot i{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--blue);border-radius:2px}
@@ -1977,8 +1977,12 @@ function gestMove(e){
     var dx = e.clientX - g.x0, dy = e.clientY - g.y0;
     if(!g.moved && Math.abs(dx) + Math.abs(dy) > 4) g.moved = true;
     if(g.moved){
-      stage.scrollTop = g.st0 - dy;
-      stage.scrollLeft = g.sl0 - dx;
+      if(g.canPan){
+        stage.scrollTop = g.st0 - dy;
+        stage.scrollLeft = g.sl0 - dx;
+      } else {
+        window.scrollTo(window.scrollX, g.wy0 - dy);
+      }
     }
     return;
   }
@@ -2068,13 +2072,20 @@ cv.addEventListener('pointerdown', function(e){
   if(gest) return;
   if(e.pointerType === 'mouse' && e.button !== 0) return;
   var mm = ptMM(e);
+  var panBase = {
+    x0:e.clientX, y0:e.clientY, st0:stage.scrollTop, sl0:stage.scrollLeft,
+    wy0:(window.pageYOffset || window.scrollY || 0),
+    canPan:(stage.scrollHeight - stage.clientHeight > 2 || stage.scrollWidth - stage.clientWidth > 2)
+  };
   if(st.placeLock){
-    gestBegin({mode:'pan', x0:e.clientX, y0:e.clientY, st0:stage.scrollTop, sl0:stage.scrollLeft, tapSelect:true, startMM:mm}, e);
+    panBase.tapSelect = true; panBase.startMM = mm;
+    gestBegin(Object.assign({mode:'pan'}, panBase), e);
     return;
   }
   var i = hit(mm);
   if(i < 0){
-    gestBegin({mode:'pan', x0:e.clientX, y0:e.clientY, st0:stage.scrollTop, sl0:stage.scrollLeft, deselect:true, startMM:mm}, e);
+    panBase.deselect = true; panBase.startMM = mm;
+    gestBegin(Object.assign({mode:'pan'}, panBase), e);
     return;
   }
   var q = st.pl[i];
