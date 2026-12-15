@@ -364,6 +364,11 @@ h1 em{font-style:normal;color:var(--blue)}
 .selbar{display:flex;align-items:center;gap:2px;margin:9px 0;padding:4px 6px;background:#fff;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .selbar .sb-name{flex:1 1 100px;min-width:0;font-size:11px;font-weight:600;color:var(--ink-70);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 .selbar .sb-name em{font-style:normal;font-weight:500;color:var(--ink-50);margin-left:6px;font-variant-numeric:tabular-nums}
+.selbar.idle{border-style:dashed;background:#FCFCFD;box-shadow:none}
+.selbar.idle .sb-name{font-weight:500;color:var(--ink-50)}
+.selbar.idle .sb-name em{margin-left:0}
+.selbar button[disabled]{opacity:.28;cursor:default;pointer-events:none}
+.selbar .sbsep{display:block}
 .selbar button{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:var(--ink);transition:background .15s,color .15s}
 .selbar button:hover{background:var(--paper)}
 .selbar button.danger{color:var(--red)}
@@ -2446,10 +2451,17 @@ function syncSelBar(){
   var bar = $('selbar');
   if(!bar) return;
   var p = cur();
-  bar.hidden = !p;
-  if(!p) return;
-  var it = byId(p.iid);
+  /* 선택이 없어도 자리는 지켜 둡니다. 캔버스가 위아래로 튀지 않게 하려는 것입니다. */
+  bar.hidden = false;
   var nm = $('sb-name');
+  var btns = bar.querySelectorAll('button[data-t]');
+  for(var i=0;i<btns.length;i++) btns[i].disabled = !p;
+  bar.classList.toggle('idle', !p);
+  if(!p){
+    if(nm) nm.innerHTML = '<em>도안을 누르면 여기에서 옮기고, 크기·복제·삭제를 합니다</em>';
+    return;
+  }
+  var it = byId(p.iid);
   if(nm){
     nm.innerHTML = esc(it ? it.name : '도안') + ' <em>' + (st.sel+1) + '번 · ' + cm(pw(p)) + '×' + cm(ph(p)) + 'cm' + (p.lock ? ' · 잠김' : '') + '</em>';
   }
