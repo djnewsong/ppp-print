@@ -1901,17 +1901,19 @@ function positionOverlay(){
   ovTag.style.top = Math.round(ty) + 'px';
   ovTag.className = 'ov-tag on';
 
-  /* 작은 도안도 손가락으로 잡히도록, 핸들은 최소 44px 상자 네 모서리에 둡니다 */
-  var minBox = 44;
-  var fx = x - Math.max(0, minBox - w)/2, fy = y - Math.max(0, minBox - h)/2;
-  var fw = Math.max(w, minBox), fh = Math.max(h, minBox);
+  /* 핸들은 실제 모서리에 둡니다. 아주 작은 도안은 손가락이 이웃 도안을 가리지 않도록
+     오른쪽 아래 핸들 하나만 남기고, 크기는 아래 카드의 슬라이더로도 바꿀 수 있게 합니다. */
+  var boxMin = Math.min(w, h);
   ovHandles.forEach(function(el){
     var hn = el.getAttribute('data-h');
-    var corner = hn.length === 2;
-    if(!corner && !(fw >= 68 && fh >= 68)){ el.className = 'ov-h'; return; }
+    var show;
+    if(boxMin < 34) show = (hn === 'se');
+    else if(hn.length === 2) show = true;
+    else show = (w >= 72 && h >= 72);
+    if(!show){ el.className = 'ov-h'; return; }
     var f = OV_POS[hn];
-    el.style.left = Math.round(fx + fw*f[0]) + 'px';
-    el.style.top = Math.round(fy + fh*f[1]) + 'px';
+    el.style.left = Math.round(x + w*f[0]) + 'px';
+    el.style.top = Math.round(y + h*f[1]) + 'px';
     el.className = 'ov-h on';
   });
   syncSelBar();
