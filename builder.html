@@ -1904,16 +1904,19 @@ function positionOverlay(){
   /* 핸들은 실제 모서리에 둡니다. 아주 작은 도안은 손가락이 이웃 도안을 가리지 않도록
      오른쪽 아래 핸들 하나만 남기고, 크기는 아래 카드의 슬라이더로도 바꿀 수 있게 합니다. */
   var boxMin = Math.min(w, h);
+  var tiny = boxMin < 34;
   ovHandles.forEach(function(el){
     var hn = el.getAttribute('data-h');
     var show;
-    if(boxMin < 34) show = (hn === 'se');
+    if(tiny) show = (hn === 'se');
     else if(hn.length === 2) show = true;
     else show = (w >= 72 && h >= 72);
     if(!show){ el.className = 'ov-h'; return; }
     var f = OV_POS[hn];
-    el.style.left = Math.round(x + w*f[0]) + 'px';
-    el.style.top = Math.round(y + h*f[1]) + 'px';
+    /* 아주 작은 도안은 핸들을 상자 바깥으로 내어, 도안 몸통을 눌러 옮길 수 있게 합니다 */
+    var ox = tiny ? 9 : 0, oy = tiny ? 9 : 0;
+    el.style.left = Math.round(x + w*f[0] + ox) + 'px';
+    el.style.top = Math.round(y + h*f[1] + oy) + 'px';
     el.className = 'ov-h on';
   });
   syncSelBar();
