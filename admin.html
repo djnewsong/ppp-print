@@ -1,34 +1,274 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>PPP 주문 확인</title>
-<style>body{margin:0;background:#f4f4f1;color:#111;font-family:system-ui,-apple-system,sans-serif}.wrap{max-width:760px;margin:auto;padding:20px 16px 60px}h1{font-size:34px;margin:8px 0}.sub{color:#555;font-size:17px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#fff;border-radius:16px;padding:16px;text-align:center}.stat b{display:block;font-size:32px}.order{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}.order h2{margin:0 0 6px;font-size:24px}.meta{font-size:18px;line-height:1.6}.badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#eee;font-weight:700}.paid{background:#dff5e1}.unpaid{background:#ffe1e1}.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}button{font-size:20px;font-weight:800;padding:16px 8px;border-radius:14px;border:2px solid #111;background:#fff;cursor:pointer}button.active{background:#111;color:#fff}input{width:100%;box-sizing:border-box;font-size:20px;padding:14px;border:2px solid #bbb;border-radius:12px;margin-top:12px}.note{background:#fff8d6;border:1px solid #e6cf6b;padding:14px;border-radius:14px;font-size:16px}</style></head>
-<body><div class="wrap">
-<h1>오늘 주문</h1><p class="sub">아버지 확인용 화면 · 예시 데이터입니다</p>
-<div class="stats"><div class="stat"><b id="total">0</b>오늘 주문</div><div class="stat"><b id="making">0</b>생산 중</div><div class="stat"><b id="shipped">0</b>출고</div></div>
-<p class="note">실제 연동 자리: 구글 시트 / Apps Script(GAS) 주소가 정해지면 이 목록이 실제 주문으로 바뀝니다. 지금은 눌러보는 예시입니다.</p>
-<div id="list"></div>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f4f1;color:#111;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .wrap{max-width:820px;margin:auto;padding:20px 16px 72px}
+  h1{font-size:34px;margin:8px 0 4px;letter-spacing:-.02em}
+  .sub{color:#555;font-size:17px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 14px}
+  .stat{background:#fff;border-radius:16px;padding:14px 6px;text-align:center}
+  .stat b{display:block;font-size:30px;line-height:1.1}
+  .stat span{font-size:14px;color:#555;font-weight:700}
+  .filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch}
+  .filters button{flex:0 0 auto;font-size:17px;font-weight:800;padding:12px 18px;border-radius:999px;border:2px solid #111;background:#fff;cursor:pointer}
+  .filters button.active{background:#111;color:#fff}
+  .order{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .order h2{margin:0 0 6px;font-size:24px;line-height:1.35;word-break:keep-all}
+  .meta{font-size:18px;line-height:1.65;word-break:break-all}
+  .meta a{color:#0645ad;font-weight:700}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#eee;font-weight:800;font-size:16px;margin:2px 2px 2px 0}
+  .paid{background:#dff5e1}.unpaid{background:#ffe1e1}.done{background:#dbeafe}.cancel{background:#e5e5e5;color:#666}
+  .btns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .btns button{font-size:21px;font-weight:800;padding:18px 8px;border-radius:14px;border:2px solid #111;background:#fff;cursor:pointer;min-height:64px}
+  .btns button.active{background:#111;color:#fff}
+  .btns button:disabled{opacity:.45;cursor:wait}
+  .btns .wide{grid-column:1/-1}
+  .track{display:flex;gap:8px;margin-top:12px}
+  .track input{flex:1;min-width:0;font-size:20px;padding:14px;border:2px solid #bbb;border-radius:12px}
+  .track button{flex:0 0 auto;font-size:18px;font-weight:800;padding:14px 18px;border-radius:12px;border:2px solid #111;background:#111;color:#fff;cursor:pointer}
+  .gate{background:#fff;border-radius:18px;padding:24px;margin:24px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .gate label{display:block;font-size:19px;font-weight:800;margin-bottom:10px}
+  .gate input[type=password]{width:100%;font-size:28px;letter-spacing:.3em;text-align:center;padding:16px;border:2px solid #bbb;border-radius:14px}
+  .gate .remember{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;margin:16px 0}
+  .gate .remember input{width:24px;height:24px}
+  .gate button,.refresh{width:100%;font-size:21px;font-weight:800;padding:18px;border-radius:14px;border:2px solid #111;background:#111;color:#fff;cursor:pointer}
+  .refresh{background:#fff;color:#111;margin:6px 0 2px}
+  .note{background:#fff8d6;border:1px solid #e6cf6b;padding:14px;border-radius:14px;font-size:16px;line-height:1.6}
+  .error{background:#ffe1e1;border:1px solid #e6a3a3;padding:14px;border-radius:14px;font-size:17px;line-height:1.6;font-weight:700}
+  .empty{background:#fff;border-radius:18px;padding:28px;text-align:center;font-size:19px;color:#555}
+  .hidden{display:none}
+  @media (min-width:640px){.btns{grid-template-columns:repeat(5,1fr)}.btns .wide{grid-column:auto}.btns button{font-size:18px;padding:16px 4px}}
+  @media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PPP 주문</h1>
+  <p class="sub">아버지 확인용 화면</p>
+
+  <section id="gate" class="gate">
+    <label for="pin">PIN 번호를 넣어 주세요</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <label class="remember"><input id="remember" type="checkbox"> 이 기기에서 PIN 기억하기</label>
+    <button id="unlock" type="button">주문 보기</button>
+    <p id="gate-error" class="error hidden" role="alert"></p>
+  </section>
+
+  <main id="main" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="st-total">0</b><span>최근 주문</span></div>
+      <div class="stat"><b id="st-new">0</b><span>접수</span></div>
+      <div class="stat"><b id="st-making">0</b><span>생산 중</span></div>
+      <div class="stat"><b id="st-shipped">0</b><span>출고 완료</span></div>
+    </div>
+    <button id="refresh" class="refresh" type="button">새로고침</button>
+    <nav id="filters" class="filters" aria-label="상태별 보기"></nav>
+    <p id="main-error" class="error hidden" role="alert"></p>
+    <div id="list"></div>
+  </main>
 </div>
+
+<script src="assets/config.js"></script>
 <script>
-// 실제 연동 시 여기에 GAS 웹앱 주소를 넣습니다. 비어 있으면 예시 데이터로 동작합니다.
-const GAS_ENDPOINT = "";
-const sampleOrders = [
- {no:"예시-001", item:"DTF 필름 10m", name:"예시 고객 A", amount:"80,000원", paid:true, status:"접수", tracking:""},
- {no:"예시-002", item:"프레스 임가공 20장", name:"예시 고객 B", amount:"상담 확정", paid:false, status:"생산 중", tracking:""},
- {no:"예시-003", item:"단체티 30장 (주문 후 사입)", name:"예시 고객 C", amount:"계약금 확인", paid:true, status:"접수", tracking:""}
-];
-let orders = sampleOrders;
-function render(){
- document.getElementById('total').textContent = orders.length;
- document.getElementById('making').textContent = orders.filter(o=>o.status==='생산 중').length;
- document.getElementById('shipped').textContent = orders.filter(o=>o.status==='출고').length;
- document.getElementById('list').innerHTML = orders.map((o,i)=>`
-  <article class="order"><h2>${o.item}</h2>
-  <div class="meta">주문번호 ${o.no}<br>${o.name} · ${o.amount}<br>
-  <span class="badge ${o.paid?'paid':'unpaid'}">${o.paid?'입금 확인':'입금 전'}</span>
-  <span class="badge">${o.status}</span></div>
-  <div class="btns">${['접수','생산 중','출고'].map(s=>`<button class="${o.status===s?'active':''}" onclick="setStatus(${i},'${s}')">${s}</button>`).join('')}</div>
-  ${o.status==='출고'?`<input placeholder="송장번호 입력" value="${o.tracking}" oninput="orders[${i}].tracking=this.value">`:''}
-  </article>`).join('');
-}
-function setStatus(i,s){orders[i].status=s;render();}
-render();
-</script></body></html>
+(function(){
+  "use strict";
+  var STATUSES = ["접수","입금확인","생산중","출고완료","취소"];
+  var FILTERS = ["전체"].concat(STATUSES);
+  var endpoint = String((window.PPP_CONFIG && window.PPP_CONFIG.GAS_ENDPOINT) || "").trim();
+  var mock = /[?&]mock=1(?:&|$)/.test(location.search);
+  var pin = "";
+  var orders = [];
+  var filter = "전체";
+  var busy = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function money(n){
+    if (n === "" || n == null || isNaN(Number(n))) return "금액 확인";
+    return Number(n).toLocaleString("ko-KR") + "원";
+  }
+  function showError(id, msg){
+    var el = $(id);
+    el.textContent = msg || "";
+    el.classList.toggle("hidden", !msg);
+  }
+
+  var MOCK_ORDERS = [
+    {orderNo:"TEST-001", receivedAt:"2026-12-18 10:00", name:"테스트 고객", phone:"010-0000-0000",
+     item:"DTF 필름 60cm × 1m", quantity:"1m", amount:9000, shipping:5000, total:14000,
+     paid:"미확인", status:"접수", driveUrl:"", address:"서울시 테스트 주소", memo:"테스트 주문", tracking:""},
+    {orderNo:"TEST-002", receivedAt:"2026-12-18 11:00", name:"테스트 고객 2", phone:"010-1111-1111",
+     item:"프레스 임가공 20장", quantity:"20장", amount:110000, shipping:0, total:110000,
+     paid:"확인", status:"생산중", driveUrl:"", address:"대구시 테스트 주소", memo:"", tracking:""}
+  ];
+
+  function api(payload){
+    if (mock) return mockApi(payload);
+    if (!endpoint) return Promise.reject(new Error("주문 서버 주소가 아직 설정되지 않았습니다."));
+    return fetch(endpoint, {
+      method:"POST", mode:"cors", redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    }).then(function(res){ return res.text(); }).then(function(text){
+      var data;
+      try { data = JSON.parse(text); } catch(e){ throw new Error("서버 응답을 읽지 못했습니다."); }
+      if (!data.ok) {
+        if (data.error === "pin_not_set") throw new Error("아직 PIN이 설정되지 않았습니다. 송영권에게 알려 주세요.");
+        if (data.error === "bad_pin") throw new Error("PIN이 맞지 않습니다.");
+        throw new Error(data.message || "처리하지 못했습니다. 다시 눌러 주세요.");
+      }
+      return data;
+    });
+  }
+  function mockApi(payload){
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        if (payload.action === "adminUpdate") {
+          orders.forEach(function(o){
+            if (o.orderNo === payload.orderNo) {
+              o.status = payload.status;
+              if (payload.status === "입금확인" || payload.status === "생산중" || payload.status === "출고완료") o.paid = "확인";
+              if (payload.tracking != null) o.tracking = payload.tracking;
+            }
+          });
+        }
+        resolve({ok:true, orders:JSON.parse(JSON.stringify(orders.length ? orders : MOCK_ORDERS))});
+      }, 120);
+    });
+  }
+
+  function load(){
+    showError("main-error", "");
+    return api({action:"adminList", pin:pin}).then(function(data){
+      orders = data.orders || [];
+      $("gate").classList.add("hidden");
+      $("main").classList.remove("hidden");
+      render();
+    });
+  }
+
+  function renderFilters(){
+    $("filters").innerHTML = FILTERS.map(function(f){
+      return '<button type="button" data-filter="' + esc(f) + '" class="' + (filter === f ? "active" : "") + '">' + esc(f) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("filters").querySelectorAll("button"), function(btn){
+      btn.addEventListener("click", function(){ filter = btn.getAttribute("data-filter"); render(); });
+    });
+  }
+
+  function render(){
+    renderFilters();
+    $("st-total").textContent = orders.length;
+    $("st-new").textContent = orders.filter(function(o){ return o.status === "접수"; }).length;
+    $("st-making").textContent = orders.filter(function(o){ return o.status === "생산중"; }).length;
+    $("st-shipped").textContent = orders.filter(function(o){ return o.status === "출고완료"; }).length;
+
+    var visible = orders.filter(function(o){ return filter === "전체" || o.status === filter; });
+    if (!visible.length) {
+      $("list").innerHTML = '<div class="empty">이 상태의 주문이 없습니다.</div>';
+      return;
+    }
+    $("list").innerHTML = visible.map(function(o){
+      var paid = /확인|완료/.test(String(o.paid || "")) && !/미확인/.test(String(o.paid || ""));
+      var idx = orders.indexOf(o);
+      var buttons = STATUSES.map(function(s){
+        return '<button type="button" data-i="' + idx + '" data-status="' + esc(s) + '" class="' +
+          (o.status === s ? "active" : "") + (s === "취소" ? " wide" : "") + '"' + (busy ? " disabled" : "") + ">" + esc(s) + "</button>";
+      }).join("");
+      return '<article class="order">' +
+        "<h2>" + esc(o.item || "주문") + "</h2>" +
+        '<div class="meta">' +
+          "주문번호 " + esc(o.orderNo) + (o.receivedAt ? " · " + esc(o.receivedAt) : "") + "<br>" +
+          esc(o.name) + (o.phone ? ' · <a href="tel:' + esc(String(o.phone).replace(/[^0-9+]/g,"")) + '">' + esc(o.phone) + "</a>" : "") + "<br>" +
+          (o.quantity ? "수량 " + esc(o.quantity) + " · " : "") + "합계 <b>" + esc(money(o.total)) + "</b>" +
+          (o.shipping ? " (배송비 " + esc(money(o.shipping)) + " 포함)" : "") + "<br>" +
+          '<span class="badge ' + (paid ? "paid" : "unpaid") + '">' + (paid ? "입금 확인" : "입금 전") + "</span>" +
+          '<span class="badge' + (o.status === "출고완료" ? " done" : o.status === "취소" ? " cancel" : "") + '">' + esc(o.status) + "</span>" +
+          (o.address ? "<br>배송지 " + esc(o.address) : "") +
+          (o.memo ? "<br>요청 " + esc(o.memo) : "") +
+          (o.driveUrl ? '<br><a href="' + esc(o.driveUrl) + '" target="_blank" rel="noopener">도안 폴더 열기</a>' : "") +
+        "</div>" +
+        '<div class="btns">' + buttons + "</div>" +
+        (o.status === "출고완료"
+          ? '<div class="track"><input id="track-' + idx + '" inputmode="numeric" placeholder="송장번호 (선택)" value="' + esc(o.tracking || "") + '">' +
+            '<button type="button" data-track="' + idx + '">송장 저장</button></div>'
+          : "") +
+      "</article>";
+    }).join("");
+
+    Array.prototype.forEach.call($("list").querySelectorAll("button[data-status]"), function(btn){
+      btn.addEventListener("click", function(){
+        update(Number(btn.getAttribute("data-i")), btn.getAttribute("data-status"));
+      });
+    });
+    Array.prototype.forEach.call($("list").querySelectorAll("button[data-track]"), function(btn){
+      btn.addEventListener("click", function(){
+        var i = Number(btn.getAttribute("data-track"));
+        update(i, "출고완료", $("track-" + i).value.trim());
+      });
+    });
+  }
+
+  function update(i, status, tracking){
+    var o = orders[i];
+    if (!o || busy) return;
+    if (status === "취소" && !confirm(o.orderNo + " 주문을 취소로 바꿀까요?")) return;
+    busy = true; render();
+    var payload = {action:"adminUpdate", pin:pin, orderNo:o.orderNo, status:status};
+    if (tracking != null) payload.tracking = tracking;
+    else if (status === "출고완료") payload.tracking = o.tracking || "";
+    api(payload).then(function(data){
+      if (data.orders) orders = data.orders;
+      else { o.status = status; if (tracking != null) o.tracking = tracking; }
+      busy = false; render();
+    }).catch(function(err){
+      busy = false; render();
+      showError("main-error", err.message || "상태를 바꾸지 못했습니다.");
+    });
+  }
+
+  function unlock(){
+    pin = $("pin").value.trim();
+    if (!pin && !mock) { showError("gate-error", "PIN을 넣어 주세요."); return; }
+    showError("gate-error", "");
+    $("unlock").disabled = true;
+    load().then(function(){
+      try {
+        if ($("remember").checked) localStorage.setItem("ppp.admin.pin", pin);
+        else sessionStorage.setItem("ppp.admin.pin", pin);
+      } catch(e){}
+    }).catch(function(err){
+      showError("gate-error", err.message || "주문을 불러오지 못했습니다.");
+      try { localStorage.removeItem("ppp.admin.pin"); sessionStorage.removeItem("ppp.admin.pin"); } catch(e){}
+    }).then(function(){ $("unlock").disabled = false; });
+  }
+
+  $("unlock").addEventListener("click", unlock);
+  $("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") unlock(); });
+  $("refresh").addEventListener("click", function(){
+    load().catch(function(err){ showError("main-error", err.message || "새로고침하지 못했습니다."); });
+  });
+
+  if (mock) {
+    document.querySelector(".sub").textContent = "테스트 화면 · 실제 주문이 아닙니다";
+    pin = "mock";
+    load();
+  } else {
+    var saved = "";
+    try { saved = localStorage.getItem("ppp.admin.pin") || sessionStorage.getItem("ppp.admin.pin") || ""; } catch(e){}
+    if (saved) { pin = saved; $("pin").value = saved; load().catch(function(){ /* PIN 화면 유지 */ }); }
+  }
+})();
+</script>
+</body>
+</html>
